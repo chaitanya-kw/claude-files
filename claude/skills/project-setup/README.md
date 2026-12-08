@@ -25,6 +25,13 @@ and which skill to load for each external system.
   static checks, and lessons about the skill itself logged to `IMPROVEMENTS.md` for you to
   accept or reject. Over time the skill adapts to the way you work.
 
+**Team target** (chosen in the first questions): for setups used by semi-technical teammates,
+often on Windows. Credentials load from `~/.config/<tool>/` files read by Node launchers (no
+direnv), personal data goes through `.pii.` export files instead of the chat, and a lead can
+publish the workspace as a git repo that teammates clone. Details in
+`references/team-target.md`. Pairs with the `team-onboard` skill, which prepares the
+teammate's machine first.
+
 Project shapes it handles: single repo, monorepo, multi-repo workspace, a workspace with
 no child repos (notes or admin folder), and greenfield (a brief or handover doc, no code yet).
 
@@ -33,12 +40,13 @@ no child repos (notes or admin folder), and greenfield (a brief or handover doc,
 - `SKILL.md`: the workflow (Phase 0 pre-flight through Phase 11 self-review, plus
   maintenance steps M1–M4)
 - `references/templates.md`: templates for every file it writes
+- `references/team-target.md`: rules for the team target (Windows/macOS, semi-technical users)
 - `IMPROVEMENTS.md`: the skill's self-improvement log. Starts empty; your runs add entries.
 
 ## Requirements
 
 - Claude Code
-- Optional: `direnv` for credential loading, `gh` for probes on GitHub repos
+- Optional: `direnv` for credential loading (not used in the team target), `gh` for probes on GitHub repos
 
 ## Install
 

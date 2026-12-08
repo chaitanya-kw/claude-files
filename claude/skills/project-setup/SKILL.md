@@ -1,6 +1,6 @@
 ---
 name: project-setup
-description: Set up a repo or a multi-repo workspace for Claude Code. Audits the project, then writes CLAUDE.md (or AGENTS.md + a slim CLAUDE.md for Claude + Gemini projects), .claude settings with secret and PII deny rules, thin project skills for each external system and recurring workflow, knowledge indexes, direnv credential loading, a priorities file and workspace folder conventions. On re-runs it verifies, cleans up and optimises the existing setup (stale facts, drift, unused skills, bloat). Every run ends with a self-review of the setup and of this skill, logging proposed skill improvements.
+description: Set up a repo or a multi-repo workspace for Claude Code. Audits the project, then writes CLAUDE.md (or AGENTS.md + a slim CLAUDE.md for Claude + Gemini projects), .claude settings with secret and PII deny rules, thin project skills for each external system and recurring workflow, knowledge indexes, credential loading, a priorities file and workspace folder conventions. A team target makes the setup work for semi-technical users on Windows and macOS (Node launchers, no direnv, PII export rules) and can publish the workspace as a repo teammates clone. On re-runs it verifies, cleans up and optimises the existing setup (stale facts, drift, unused skills, bloat). Every run ends with a self-review of the setup and of this skill, logging proposed skill improvements.
 argument-hint: "[path] [--refresh [section]]"
 allowed-tools: Read, Write, Edit, Glob, Grep, Bash, Agent, AskUserQuestion
 disable-model-invocation: true
@@ -27,8 +27,7 @@ Two modes, chosen in Phase 0c:
   smaller, truer and better used than it found it.
 
 Before Phase 0, read this skill's `IMPROVEMENTS.md` (next to this file) if it exists and
-apply any entries marked `accepted` that aren't yet in this file. They are lessons from
-earlier runs.
+apply any `accepted` entries not yet in this file: lessons from earlier runs.
 
 ## Ground rules
 
@@ -77,9 +76,8 @@ each child repo) and the in-folder `memory/MEMORY.md` it points to; plus any mem
   hand-written rules are evidence: keep anything still true, and never drop an "Out of
   scope" or safety rule without saying so.
 
-**0d. Companion skills (optional).** If the user has other setup skills installed (for
-example telemetry or audit skills) and a quick check shows the project isn't wired up for
-them, mention it in one line and offer them at the end. Skip this if there are none.
+**0d. Companion skills (optional).** If other setup skills are installed (e.g. telemetry,
+audit) and the project isn't wired up for them, mention it in one line and offer them at the end.
 
 **0e. Questions** (one call):
 1. Will Claude Code and Gemini CLI both work on this codebase? (multi-LLM → AGENTS.md mode)
@@ -89,6 +87,9 @@ them, mention it in one line and offer them at the end. Skip this if there are n
    repo → `memory/` stays out of git via `.git/info/exclude`, so personal notes never reach the
    team. (Workspaces are usually the user's own, so `memory/` is committed there unless the
    workspace root is a shared repo.)
+5. Who works in this setup? Just me (default) / a semi-technical teammate, often on Windows /
+   a shared workspace repo for teammates. Either of the last two → **team target**: read
+   [references/team-target.md](references/team-target.md) now; its rules replace the defaults it names.
 
 ## Maintenance mode (re-runs)
 
@@ -223,7 +224,7 @@ From Phases 3–4, propose (don't write yet):
   a `<topic>/INDEX.md` that says "read this first, then only the topic file you need; add
   what you learn", holds cross-cutting gotchas, and lists topic files.
 - **Credential loading**: if tools need keys, `.envrc` (direnv) exporting *paths* to files in
-  `.secrets/`, both gitignored, plus a CLAUDE.md line "never print key files".
+  `.secrets/`, both gitignored, plus a CLAUDE.md line "never print key files". Team target: team-target.md §2.
 - **MCP servers**: if a DB or service would be queried often, a `.mcp.json` entry whose command
   is a launcher in `scripts/` that reads secrets from outside the repo (e.g. `~/.config/<tool>/`)
   and enforces read-only.
@@ -279,6 +280,7 @@ Read [references/templates.md](references/templates.md) and fill the templates.
 - **Skills**: `.claude/skills/<name>/SKILL.md`, under ~80 lines, pointing to files rather
   than copying them. A skill that starts a costly or outward-facing run gets
   `disable-model-invocation: true`.
+- **Team target**: apply team-target.md §2–§8; it replaces the Secrets bullet below.
 - **Secrets**: create `.secrets/` and `.envrc` with placeholder paths only. Never write a key
   value. Ensure `.gitignore` covers `.secrets/`, `.envrc` if it holds anything personal,
   `.env*` and `*.pii.*`. Tell the user to run `direnv allow`. If there's no git repo and the
@@ -304,17 +306,16 @@ Read [references/templates.md](references/templates.md) and fill the templates.
 - Bold only the rules that cost money or data when missed (deploy-on-push branches,
   production-only DBs, currency).
 - Absolute dates. Plain words. Follow the formatting rules in the user's global CLAUDE.md.
-- Budgets: CLAUDE.md/AGENTS.md ≤150 lines excluding Audit Config (a well-kept one is often
-  under 90);
-  multi-LLM CLAUDE.md ≤40 lines; skills ≤80; INDEX files hold gotchas and a topic list only.
+- Budgets: CLAUDE.md/AGENTS.md ≤150 lines excluding Audit Config (often under 90); multi-LLM
+  CLAUDE.md ≤40 lines; skills ≤80; INDEX files hold gotchas and a topic list only.
 - Workspace root CLAUDE.md must include the working rule: "Check the matching folder before
   starting on a topic; move finished investigation folders to `archive/`."
 
 ## Phase 10: Report
 
 One short summary: files written (paths), sections skipped and why, placeholders the user
-must fill (secret paths, skill gotchas), open questions, and next steps: `direnv allow`,
-any companion skills flagged in 0d, and committing the
+must fill (secret paths, skill gotchas), open questions, and next steps: `direnv allow` (team
+target: which credential files to get from whom), any companion skills flagged in 0d, and committing the
 setup on a branch (offer; don't do it unasked). In maintenance mode, lead with what changed
 since the last run and the line counts before and after.
 
@@ -336,7 +337,8 @@ Two reviews: first of the setup this run produced, then of this skill.
   data in any written file; no rule duplicated from `<config>/CLAUDE.md`; formatting follows
   the global file's style rules; `.gitignore` covers `.secrets/`, `.env*`, `*.pii.*` and
   `CLAUDE.local.md`; `autoMemoryDirectory` is set and resolves in the root and every child repo;
-  `memory/` is tracked in workspaces and solo repos and excluded in team repos.
+  `memory/` is tracked in workspaces and solo repos and excluded in team repos. Team target:
+  also the checks in team-target.md §9.
 - Fix defects that are clearly yours (a broken path, a missing pointer) straight away and
   say so. Anything needing a judgment call goes to the user as a proposal. Record the
   results in the run log.
