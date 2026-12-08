@@ -21,19 +21,23 @@ explains each step in plain words and asks before every install, sign-in, move o
 4. **Global defaults**: a marked block in the user's global CLAUDE.md (plain-language
    explanations, read-only by default, no PII in chat, `.pii.` export files) and baseline
    permission rules in user settings.
-5. **Projects**: `~/projects/<name>` per project (never under OneDrive), repos cloned or the
+5. **General-tasks folder**: `~/projects/general-tasks`, for one-off and everyday work that
+   isn't about one project, with its own CLAUDE.md, an inbox, archive, memory, `pii-export`
+   for redacting files people send, and `TOOLS.md`, the user's library of tools that aren't
+   tied to one project.
+6. **Projects**: `~/projects/<name>` per project (never under OneDrive), repos cloned or the
    shared workspace repo cloned, credential folders created for files the project lead sends.
-6. **Intake and cleanup**: finds earlier Claude context (Code tab folders, auto memory,
+7. **Intake and cleanup**: finds earlier Claude context (Code tab folders, auto memory,
    CLAUDE.md files, claude.ai Project instructions), sorts each item into one place in the new
    workspace, and archives the rest. Nothing is deleted on the first pass.
-7. **Hand-over**: the user runs `/project-setup` in each project folder (team target).
+8. **Hand-over**: the user runs `/project-setup` in each project folder (team target).
 
 Progress is logged in `~/.claude/team-onboard/log.md`, so the skill can be re-run to continue,
 or with `add-project <name>` later.
 
 ## Pilot-only part
 
-`references/pilot-deny-rules.md`, Step 4c and Step 8 (`/team-onboard review-deny`) make the
+`references/pilot-deny-rules.md`, Step 4d and Step 8 (`/team-onboard review-deny`) make the
 pilot user's Claude collect permission-rule suggestions while they work, for an org admin to
 turn into managed settings. Remove them before sharing the skill org-wide (the reference file
 lists exactly what to delete).

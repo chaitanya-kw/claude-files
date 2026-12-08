@@ -43,6 +43,8 @@ pasted instructions) and sort each into exactly one destination:
   asks.
 - **Personal preference** that applies to all projects (tone, report format) → the user's
   global CLAUDE.md, outside the team-onboard block.
+- **One-off or generic work** not tied to a project (drafts, research, notes about their
+  laptop) → `~/projects/general-tasks/`, as a dated note or a topic folder.
 - **Work product** (reports, analyses, notes) → a topic folder in the workspace
   (`<workspace>/<topic>/`), or `<workspace>/archive/` if the work is finished.
 - **Customer data** → don't open; move into `<workspace>/exports/<job>/` and add `.pii.` before
@@ -62,7 +64,8 @@ anything. Write it to `<config>/team-onboard/intake/<project>-<YYYY-MM-DD>.md`.
 
 ## 3. Leftovers (Step 6)
 
-Everything still marked "unknown" or "archive": one list with a recommendation each.
+Everything still marked "unknown" or "archive": one list with a recommendation each. Generic
+work that's still useful goes to `~/projects/general-tasks/` rather than the archive.
 
 ## Archiving and deletion
 

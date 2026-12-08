@@ -1,6 +1,6 @@
 # PILOT ONLY: deny-rule suggestions while working
 
-Remove before the skill is shared org-wide: delete this file, Step 4c and Step 8 in SKILL.md,
+Remove before the skill is shared org-wide: delete this file, Step 4d and Step 8 in SKILL.md,
 the `review-deny` mention in the description and argument hint, and the block below from the
 pilot user's global CLAUDE.md.
 

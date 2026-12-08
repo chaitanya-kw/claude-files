@@ -13,8 +13,9 @@ Google Cloud section if Step 3 didn't run.
   that changes anything, say in one sentence what it does.
 - Prefer reading and reporting over changing. Before any write to GitHub (issue, comment,
   label, board status), show me the text and wait for my OK.
-- My projects live in `~/projects/<name>`, one folder per project. If I start a session
-  outside a project folder and ask about a project, tell me which folder to open instead.
+- My projects live in `~/projects/<name>`, one folder per project. One-off and everyday tasks
+  go in `~/projects/general-tasks`. If I ask about a project from anywhere else, tell me which
+  folder to open instead.
 - Write reports, notes and exports as files in the project folder. Tell me the path.
 
 ## Safety
@@ -134,7 +135,7 @@ Earlier Claude use: <Code tab folders, claude.ai Projects, …>.
 - [ ] 1 Tools: <installed / waiting on IT for X>
 - [ ] 2 GitHub: <login, orgs visible>
 - [ ] 3 Google Cloud: <default project, hook installed> (or n/a)
-- [ ] 4 Global defaults (pilot deny block: <yes/no>)
+- [ ] 4 Global defaults (pilot deny block: <yes/no>); general-tasks folder (pii-export <version>)
 - [ ] 5 <project>: folder, repos, credentials <received / waiting on …>, intake, /project-setup <done / to do>
 - [ ] 6 Leftovers: archived to <path>; can be deleted after <date>
 - [ ] 7 Checked and wrapped up
@@ -143,3 +144,56 @@ Earlier Claude use: <Code tab folders, claude.ai Projects, …>.
 
 - <waiting on access, IT installs, projects not set up yet>
 ```
+
+## 5. General-tasks folder: `~/projects/general-tasks/CLAUDE.md`
+
+```markdown
+# CLAUDE.md
+
+## What this folder is
+
+My general-tasks folder: one-off and everyday work with Claude that isn't about one of my
+projects. For example drafting an email or document, quick research, converting or cleaning
+a file, a question about my laptop, or trying out a tool. Not a git repo.
+
+If a task turns out to be about one of my projects, say so and suggest continuing it in that
+project's folder in `~/projects/`.
+
+## How it's organised
+
+Check the matching folder before starting on a topic.
+
+- Top level: notes and documents in progress, named `YYYY_MM_DD_HHMM-<topic>.md`. Use `ls`
+  for the current list.
+- `<topic>/`: one folder per task that needs more than one file (notes plus inputs, scripts,
+  outputs). Create one when a task grows past a single file.
+- `inbox/`: files I drop in for you to work on (downloads, attachments). Move each into its
+  topic folder once you start on it.
+- `archive/`: finished work, read for history only. Move finished topic folders and notes here.
+- `backups/`: copies of settings files taken before changing them, named
+  `<file>.<YYYY-MM-DD>`. Add only; never edit, rename or delete what's there.
+- `memory/`: your notes from past sessions (index in `memory/MEMORY.md`). Facts that keep
+  proving true get moved into this file.
+
+## Rules
+
+- Before changing any settings file on this laptop, ask me and copy it into `backups/` first.
+- Customer personal data doesn't belong here. A file that holds some goes to its project's
+  `exports/` folder. If it isn't from a project, run `node scripts/pii-export.mjs redact <file>`
+  before doing anything else with it, and work only from the redacted copy.
+
+## Tools
+
+When a task needs data or an action from another system, suggest a CLI or SDK that can do it
+from here instead of sending me to a web UI or another app. Check `TOOLS.md` first. For a tool
+not listed there, give a short review (who maintains it, how old it is, how recent its last
+release is, how widely it's used, what access it needs) ending in a one-line verdict:
+**Stable** (vendor-official, maintained), **Established** (widely used community tool,
+active), **Use with care** (new, small or single-maintainer third party: not as well tested or
+reviewed), or **Avoid** (archived, unmaintained or unclear source). Install only with my OK,
+prefer read-only access, and add adopted tools to `TOOLS.md`. Tools for a single project go in
+that project's `TOOLS.md` instead.
+```
+
+`TOOLS.md` in this folder uses the same shape as project-setup's TOOLS.md template (header with
+how to review a tool, then Adopted and Rejected lists), titled "Tools I use across projects".

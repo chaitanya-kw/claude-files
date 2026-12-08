@@ -1,6 +1,6 @@
 ---
 name: team-onboard
-description: Onboard a semi-technical team member (usually a PM on Windows, sometimes macOS) to Claude Code. Installs and signs in the tools (git, gh, Node, Python, gcloud), sets up a gcloud login-expiry check, writes safe global defaults, creates one workspace folder per project with its repos cloned, brings in useful context from earlier Claude use (old project folders, memory, claude.ai Project instructions) and clears out the rest, then hands each project to /project-setup. Resumable; re-run it to continue or to add a project. Also `/team-onboard review-deny` (pilot only) to review deny-rule suggestions collected while working.
+description: Onboard a semi-technical team member (usually a PM on Windows, sometimes macOS) to Claude Code. Installs and signs in the tools (git, gh, Node, Python, gcloud), sets up a gcloud login-expiry check, writes safe global defaults, creates a general-tasks folder for one-off work and one workspace folder per project with its repos cloned, brings in useful context from earlier Claude use (old project folders, memory, claude.ai Project instructions) and clears out the rest, then hands each project to /project-setup. Resumable; re-run it to continue or to add a project. Also `/team-onboard review-deny` (pilot only) to review deny-rule suggestions collected while working.
 argument-hint: "[review-deny | add-project <name>]"
 allowed-tools: Read, Write, Edit, Glob, Grep, Bash, AskUserQuestion
 disable-model-invocation: true
@@ -17,7 +17,7 @@ Reference files (read each only when its step comes up):
 - [references/tools.md](references/tools.md): install and check commands per OS, Windows gotchas.
 - [references/intake.md](references/intake.md): finding, sorting and cleaning earlier Claude context.
 - [references/templates.md](references/templates.md): global CLAUDE.md block, user settings, log.
-- [references/pilot-deny-rules.md](references/pilot-deny-rules.md): **pilot only**, see Step 4c.
+- [references/pilot-deny-rules.md](references/pilot-deny-rules.md): **pilot only**, see Step 4d.
 
 ## Who you're working with
 
@@ -71,9 +71,9 @@ and git. So:
 
 ## Step 1: Tools
 
-Read tools.md. Install only what the interview needs: git (always), gh (GitHub), Node LTS
-(database access and most MCP servers), Python 3 (report and export scripts), Google Cloud
-SDK (gcloud/bq).
+Read tools.md. Install only what the interview needs: git and Node LTS (always: Node runs the
+`pii-export` tool and most MCP servers), gh (GitHub), Python 3 (report and export scripts),
+Google Cloud SDK (gcloud/bq).
 
 - Windows: Git comes first. Without Git Bash, Claude runs in PowerShell and later steps fail
   (see tools.md).
@@ -129,9 +129,26 @@ a. **Global CLAUDE.md** (`<config>/CLAUDE.md`): add the team-onboard block from 
 b. **User settings** (`<config>/settings.json`): merge the baseline permissions from
    templates.md. Keep existing rules; if an existing allow rule is broader than the baseline
    deny (for example `Bash(*)` or bypass mode), flag it and recommend removing it.
-c. **PILOT ONLY: deny-rule suggestions.** Read pilot-deny-rules.md and add its block to the
+c. **General-tasks folder**: see Step 4c below.
+d. **PILOT ONLY: deny-rule suggestions.** Read pilot-deny-rules.md and add its block to the
    global CLAUDE.md, between its own markers. Remove this step, Step 8 and that reference file
    before the skill is shared org-wide.
+
+### Step 4c: General-tasks folder
+
+`~/projects/general-tasks` is where the user does one-off and everyday work that isn't about
+one project: drafting, research, converting or cleaning a file, questions about their laptop,
+trying a tool. Explain it in one sentence: "Start here when the task isn't about one of your
+projects." If they already keep a folder like this, offer to use it (or rename it) instead.
+1. Create the folder (not a git repo) with `inbox/`, `archive/`, `backups/`, `memory/` and
+   `scripts/`, and write its `CLAUDE.md` and `TOOLS.md` from templates.md.
+2. `memory/MEMORY.md` with a one-line header, and `.claude/settings.local.json` with
+   `"autoMemoryDirectory": "~/projects/general-tasks/memory"`.
+3. Install `pii-export` into `scripts/` for redacting files people send. Use the same `gh`
+   download, check and version logging as project-setup (its `references/team-target.md` §4,
+   steps 1–3). It needs no config here: only `redact` is used.
+4. Seed `TOOLS.md` with the tools installed in Steps 1–3 (gh, gcloud/bq, pii-export), each with
+   its verdict. This becomes their library of tools that aren't tied to one project.
 
 ## Step 5: Projects
 
@@ -172,9 +189,11 @@ Run each check and tell the user the result as a short list in plain words:
 - Google Cloud: signed in, default project `<id>`, expiry check installed;
 - per project: folder, repos cloned, credentials received or waiting, `/project-setup`
   done (`.claude/project-setup.md` exists) or still to do;
+- general-tasks folder: created, `pii-export` version, tools listed in `TOOLS.md`;
 - cleanup: what was archived, and the date after which the archive can be deleted.
 
-Then give three first things to try in a project, e.g. "What's open on the board this week?",
+Tell them to open new sessions in `~/projects/general-tasks` by default and switch to a project
+folder when the task is about that project. Then give three first things to try in a project, e.g. "What's open on the board this week?",
 "Summarise what changed in <repo> since Monday", "Explain how <feature> works, for a client".
 Update the log with the date and any open items (waiting on access, projects not yet set up).
 
