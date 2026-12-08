@@ -12,7 +12,8 @@ Each file or tool has its own README.
 
 | Skill | Location | Description |
 | ----- | -------- | ----------- |
-| `init-claude-md` | `dashboard/init-claude-md/` | Audit a project and produce a `CLAUDE.md` (or `AGENTS.md` + `CLAUDE.md` for multi-LLM projects) |
+| `project-setup` | `claude/skills/project-setup/` | Set up and maintain a repo or workspace for Claude Code: CLAUDE.md, settings, project skills, indexes, memory. Replaces `init-claude-md` |
+| `init-claude-md` | `dashboard/init-claude-md/` | Replaced by `project-setup`. Audit a project and produce a `CLAUDE.md` (or `AGENTS.md` + `CLAUDE.md` for multi-LLM projects) |
 | `progress-review` | `dashboard/progress-review/` | Review project progress against a GitHub Project V2 |
 | `project-audit` | `dashboard/project-audit/` | Run a multi-dimensional code audit (Claude pass) |
 | `repo-telemetry-setup` | `claude/skills/repo-telemetry-setup/` | Configure per-repo telemetry for the Claude Code monitoring stack |
