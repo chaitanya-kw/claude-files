@@ -18,6 +18,8 @@ and which skill to load for each external system.
   - knowledge indexes, direnv credential loading (`.envrc` + `.secrets/`), `PRIORITIES.md`
     and workspace folder conventions
   - project memory in the project folder rather than under the Claude config dir
+  - the project's shared Google Drive folder, if there is one, recorded with an "ask before
+    reading" rule (these folders are often large and messy, so setup never opens it)
 - **Later runs (maintenance mode):** detected via `.claude/project-setup.md`. Re-checks every
   fact, finds drift, counts skill use from session transcripts, and proposes trims, merges,
   archive moves and fixes.
@@ -33,7 +35,8 @@ publish the workspace as a git repo that teammates clone. Details in
 teammate's machine first.
 
 **pii-export** (`tools/pii-export/`): a small Node tool, no dependencies, that the team
-target installs in each workspace. It runs read-only queries, or takes CSVs from clients, and
+target installs in each workspace. Other setups are offered it when the project will receive
+client lists with personal data (its `redact` mode needs no database). It runs read-only queries, or takes CSVs from clients, and
 writes a redacted copy for Claude plus a `.pii.csv` with the full values for the user. Each
 run fetches the latest version from this repo with `gh`; the path is stable. See its README.
 
