@@ -1,0 +1,66 @@
+# team-onboard
+
+A Claude Code skill that onboards a semi-technical team member (usually a PM on Windows,
+sometimes macOS) so they can work the way a developer-lead does with Claude Code: one
+workspace folder per project, repos cloned, GitHub and Google Cloud signed in, safe defaults,
+and each project handed to `project-setup` for its CLAUDE.md, skills and database access.
+
+It runs on the new user's machine, in the Claude Desktop app's Code tab (or the CLI). It
+explains each step in plain words and asks before every install, sign-in, move or deletion.
+
+## What it does
+
+1. **Tools**: checks and installs git (Git Bash), gh, Node LTS, Python 3 and the Google Cloud
+   SDK with winget (Windows) or Homebrew (macOS). Handles the Windows "restart the app so new
+   tools are found" step and resumes afterwards.
+2. **GitHub**: browser sign-in with `gh` (no personal tokens), board and org scopes, git
+   credentials, and a check that each project's org and repos are visible.
+3. **Google Cloud**: `gcloud auth login --update-adc` and a SessionStart hook
+   (`scripts/gcloud-auth-check.sh`) that tells Claude when the daily login has expired, so it
+   offers a one-click re-login instead of failing halfway through a task.
+4. **Global defaults**: a marked block in the user's global CLAUDE.md (plain-language
+   explanations, read-only by default, no PII in chat, `.pii.` export files) and baseline
+   permission rules in user settings.
+5. **Projects**: `~/projects/<name>` per project (never under OneDrive), repos cloned or the
+   shared workspace repo cloned, credential folders created for files the project lead sends.
+6. **Intake and cleanup**: finds earlier Claude context (Code tab folders, auto memory,
+   CLAUDE.md files, claude.ai Project instructions), sorts each item into one place in the new
+   workspace, and archives the rest. Nothing is deleted on the first pass.
+7. **Hand-over**: the user runs `/project-setup` in each project folder (team target).
+
+Progress is logged in `~/.claude/team-onboard/log.md`, so the skill can be re-run to continue,
+or with `add-project <name>` later.
+
+## Pilot-only part
+
+`references/pilot-deny-rules.md`, Step 4c and Step 8 (`/team-onboard review-deny`) make the
+pilot user's Claude collect permission-rule suggestions while they work, for an org admin to
+turn into managed settings. Remove them before sharing the skill org-wide (the reference file
+lists exactly what to delete).
+
+## Files
+
+- `SKILL.md`: the steps.
+- `references/tools.md`: install and check commands per OS, Windows gotchas.
+- `references/intake.md`: finding, sorting, archiving earlier Claude context.
+- `references/templates.md`: global CLAUDE.md block, settings baseline, hook entry, log.
+- `references/pilot-deny-rules.md`: pilot only.
+- `scripts/gcloud-auth-check.sh`: the SessionStart hook.
+
+## Requirements
+
+- Claude Desktop app (Code tab) or Claude Code CLI, signed in to the org.
+- Windows: Git for Windows (the skill installs it if missing, but Claude needs Git Bash to run
+  most steps, so installing it first saves a restart). winget, which ships with Windows 10/11.
+- Install `project-setup` alongside it.
+
+## Install
+
+```bash
+cp -r team-onboard project-setup ~/.claude/skills/
+```
+
+On Windows that's `C:\Users\<name>\.claude\skills\`. Then, in a new Code session in the home
+folder or any empty folder, type `/team-onboard`.
+
+User-invoked only (`disable-model-invocation: true`).

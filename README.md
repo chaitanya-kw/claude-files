@@ -12,7 +12,8 @@ Each file or tool has its own README.
 
 | Skill | Location | Description |
 | ----- | -------- | ----------- |
-| `project-setup` | `claude/skills/project-setup/` | Set up and maintain a repo or workspace for Claude Code: CLAUDE.md, settings, project skills, indexes, memory. Replaces `init-claude-md` |
+| `project-setup` | `claude/skills/project-setup/` | Set up and maintain a repo or workspace for Claude Code: CLAUDE.md, settings, project skills, indexes, memory. Team target for Windows/macOS teammates. Replaces `init-claude-md` |
+| `team-onboard` | `claude/skills/team-onboard/` | Onboard a semi-technical teammate (Windows or macOS) to Claude Code: tools, GitHub and gcloud sign-in, safe defaults, one workspace per project, intake and cleanup of earlier Claude context. Pairs with `project-setup` |
 | `init-claude-md` | `dashboard/init-claude-md/` | Replaced by `project-setup`. Audit a project and produce a `CLAUDE.md` (or `AGENTS.md` + `CLAUDE.md` for multi-LLM projects) |
 | `progress-review` | `dashboard/progress-review/` | Review project progress against a GitHub Project V2 |
 | `project-audit` | `dashboard/project-audit/` | Run a multi-dimensional code audit (Claude pass) |

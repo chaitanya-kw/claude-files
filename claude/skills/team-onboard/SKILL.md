@@ -1,0 +1,191 @@
+---
+name: team-onboard
+description: Onboard a semi-technical team member (usually a PM on Windows, sometimes macOS) to Claude Code. Installs and signs in the tools (git, gh, Node, Python, gcloud), sets up a gcloud login-expiry check, writes safe global defaults, creates one workspace folder per project with its repos cloned, brings in useful context from earlier Claude use (old project folders, memory, claude.ai Project instructions) and clears out the rest, then hands each project to /project-setup. Resumable; re-run it to continue or to add a project. Also `/team-onboard review-deny` (pilot only) to review deny-rule suggestions collected while working.
+argument-hint: "[review-deny | add-project <name>]"
+allowed-tools: Read, Write, Edit, Glob, Grep, Bash, AskUserQuestion
+disable-model-invocation: true
+---
+
+# Team onboarding
+
+Goal: the user ends with working tools, signed in to GitHub and Google Cloud, one clean
+workspace folder per project with repos cloned, no stray or conflicting Claude context, and
+each project ready for `/project-setup`. They should understand what was done without
+having to read any command.
+
+Reference files (read each only when its step comes up):
+- [references/tools.md](references/tools.md): install and check commands per OS, Windows gotchas.
+- [references/intake.md](references/intake.md): finding, sorting and cleaning earlier Claude context.
+- [references/templates.md](references/templates.md): global CLAUDE.md block, user settings, log.
+- [references/pilot-deny-rules.md](references/pilot-deny-rules.md): **pilot only**, see Step 4c.
+
+## Who you're working with
+
+The user is semi-technical. They use the Claude Desktop app and are new to tools, terminals
+and git. So:
+- One step at a time. Before each command that changes anything, say in one plain sentence
+  what it does and why. Don't show long command output; summarise it.
+- Approvals are buttons for them. Never suggest "always allow" for anything that installs,
+  deletes, pushes or signs in.
+- Use their words: "your GitHub login", "the project folder", not "PAT", "repo root", "ADC".
+- When something fails, say what it means for them and what happens next, not the stack trace.
+- Stop at a natural break every few steps and tell them where things stand.
+
+## Ground rules
+
+- `<config>` means `${CLAUDE_CONFIG_DIR:-$HOME/.claude}`; resolve it once. State lives in
+  `<config>/team-onboard/`: `log.md` (progress, for resuming), `intake/` (reports),
+  `deny-suggestions.md` (pilot only).
+- **Never ask the user to paste a password, key or token into the chat.** Credential files
+  (DB env files, SSH keys, service account keys) come from the project lead over a secure
+  channel. Tell the user the exact folder to save them in; never open, print or copy them.
+  Check that they exist with `test -e` only.
+- **Back up before changing** any existing settings or CLAUDE.md file: copy it to
+  `<file>.bak-<YYYYMMDD>` next to it first.
+- **Nothing is deleted on the first pass.** Cleanup moves things to an archive folder; deletion
+  is a separate, later confirmation (see intake.md).
+- Installs and sign-ins happen only after the user says yes to the specific item.
+- Don't commit or push anything. Don't run `/project-setup` yourself; it's user-invoked.
+- No customer personal data in chat, in the log or in intake reports. If an old file holds
+  some, describe it ("a CSV of customer orders, 2,300 rows") without quoting it.
+
+## Step 0: Pre-flight
+
+1. Read `<config>/team-onboard/log.md` if it exists. It says which steps are done; resume at
+   the first open one and tell the user that's what you're doing. With `add-project <name>`,
+   go straight to Step 5 for that project. With `review-deny`, go to Step 8.
+2. Detect the platform: `uname -s` (`MINGW*`/`MSYS*` = Windows with Git Bash, `Darwin` = macOS).
+   On Windows, also run `cmd //c "echo %USERPROFILE%"` and note whether Desktop and Documents
+   are redirected into OneDrive (`ls "$USERPROFILE"` and look for `OneDrive*`).
+3. Quick tool inventory, no installs yet: the check commands in tools.md.
+4. Interview (one AskUserQuestion call, plus free text where needed):
+   - Which projects (clients or products) do they work on? For each: the GitHub org, which
+     repos matter, and whether a shared workspace repo already exists for it (the project
+     lead will have told them; if unsure, say "not sure").
+   - Which of these they'll use: GitHub issues and boards, Google Cloud / BigQuery,
+     databases, other CLIs a project lead mentioned.
+   - Where they've used Claude so far: the Desktop app's Code tab (which folders?), claude.ai
+     Projects (which?), Cowork, anything else.
+5. Create `<config>/team-onboard/log.md` from the template and record the answers (project
+   names and org names only).
+
+## Step 1: Tools
+
+Read tools.md. Install only what the interview needs: git (always), gh (GitHub), Node LTS
+(database access and most MCP servers), Python 3 (report and export scripts), Google Cloud
+SDK (gcloud/bq).
+
+- Windows: Git comes first. Without Git Bash, Claude runs in PowerShell and later steps fail
+  (see tools.md).
+- Show the list of what's missing, get one yes for the batch, then install one at a time and
+  report each result.
+- **Windows: newly installed tools aren't visible to this session.** After the installs, tell
+  the user to quit the Desktop app fully (also from the system tray) and reopen it, start a
+  new Code session in the same folder and type `/team-onboard` to continue. Log the step first.
+- After the restart, run the check commands again and apply the one-off git settings in tools.md.
+
+## Step 2: GitHub
+
+1. `gh auth status`. If already signed in with the `project` and `read:org` scopes, skip to 4.
+2. Sign in (browser, no tokens): run
+   `gh auth login --hostname github.com --git-protocol https --web --scopes "project,read:org"`
+   **in the background**, then read its output for the one-time code. Tell the user: "A
+   GitHub page will open. Enter this code: XXXX-XXXX, then click Authorize." If the org uses
+   SSO, they must also click **Authorize** next to the org name on that page. If the output
+   asks to press Enter or no browser opens within ~20 seconds, give them
+   https://github.com/login/device and the code to open themselves.
+3. `gh auth setup-git` so cloning and pulling use the same login.
+4. Check, and explain any failure in plain words:
+   - `gh api user --jq .login` (signed in)
+   - `gh api user/orgs --jq '.[].login'` lists each project's org. Missing org → they aren't
+     a member yet, or SSO wasn't authorised: `gh auth refresh -h github.com -s project,read:org`
+     and authorise the org this time, or ask the project lead for an invite.
+   - `gh repo list <org> --limit 3` and, if they use boards, `gh project list --owner <org> --limit 3`.
+5. git identity, if not set: name from `gh api user --jq .name`; email the GitHub no-reply
+   address `<id>+<login>@users.noreply.github.com` (`gh api user --jq .id`), so their real
+   address isn't written into commits.
+
+## Step 3: Google Cloud (only if they use it)
+
+Their Google login for gcloud expires daily (company policy). This step makes that a
+one-click fix instead of a failed task.
+
+1. Sign in: run `gcloud auth login --update-adc` in the background; it opens the browser.
+   They pick their work account and click Allow. `--update-adc` also refreshes the login
+   that scripts and BigQuery libraries use, so one sign-in covers both. If it fails inside
+   Claude, ask them to run the same command in a terminal (Git Bash on Windows) once.
+2. Ask which Google Cloud project they mostly use and set it: `gcloud config set project <id>`.
+   Check with `bq ls --max_results=3` if they use BigQuery.
+3. Install the expiry check: copy `scripts/gcloud-auth-check.sh` (next to this file) to
+   `<config>/hooks/gcloud-auth-check.sh` and add the SessionStart hook from templates.md to
+   `<config>/settings.json` (back it up first, merge, never drop existing hooks).
+4. Test it: run the script directly. With a valid login it prints nothing; that's correct.
+
+## Step 4: Global defaults
+
+a. **Global CLAUDE.md** (`<config>/CLAUDE.md`): add the team-onboard block from templates.md
+   between its markers, filled in (projects folder, gcloud line only if Step 3 ran). If the
+   file has earlier content, keep it, but flag lines that conflict with the block and ask.
+b. **User settings** (`<config>/settings.json`): merge the baseline permissions from
+   templates.md. Keep existing rules; if an existing allow rule is broader than the baseline
+   deny (for example `Bash(*)` or bypass mode), flag it and recommend removing it.
+c. **PILOT ONLY: deny-rule suggestions.** Read pilot-deny-rules.md and add its block to the
+   global CLAUDE.md, between its own markers. Remove this step, Step 8 and that reference file
+   before the skill is shared org-wide.
+
+## Step 5: Projects
+
+For each project, in the order the user prefers. Log each one as it's done.
+
+a. **Folder.** Projects live in `~/projects/<project-name>` (lowercase, hyphens). Never under
+   OneDrive, Desktop or Documents if those are redirected: syncing breaks git and can copy
+   customer data to personal cloud storage.
+   - Shared workspace repo exists: `gh repo clone <org>/<workspace-repo> ~/projects/<name>`,
+     then clone the child repos its CLAUDE.md lists, into the folders it names.
+   - Otherwise: create the folder and `gh repo clone <org>/<repo>` each chosen repo inside it.
+     To help them choose: `gh repo list <org> --limit 200 --json name,description,pushedAt`,
+     filtered by the project name, most recently pushed first.
+b. **Credentials.** For each system the project lead said needs a key (database, API): tell
+   the user the folder to save the file they receive (`~/.config/<tool>/`, e.g.
+   `~/.config/dbhub/<project>.env`). Create the folder, then check the file exists with
+   `test -e`. Missing → note it in the log as "waiting on <lead> for <tool> access"; don't block.
+c. **Bring in earlier context** for this project: follow intake.md, "Per-project intake".
+d. **Hand over to project-setup.** Tell the user: "Open a new Code session in
+   `~/projects/<name>` and type `/project-setup`." It writes the project's CLAUDE.md, skills,
+   database access and safety rules; when it asks who uses the workspace, they answer "team".
+   With a shared workspace repo, the setup already exists: they only need `/project-setup`
+   if it reports problems. On a project they didn't build, project-setup writes an
+   `ACCESS-REQUEST.md` listing what to ask the dev lead (credentials, branch and deploy
+   facts). Tell the user to forward it, and log the project as "waiting on dev lead".
+
+## Step 6: Clear out leftovers
+
+After all projects: follow intake.md, "Leftovers". Old memory folders and loose files that
+didn't belong to any project get a recommendation each (bring in, archive, delete later).
+Session history (`<config>/projects/*/*.jsonl`) stays; other skills use it.
+
+## Step 7: Check and wrap up
+
+Run each check and tell the user the result as a short list in plain words:
+- tools: versions from tools.md checks;
+- GitHub: signed in as `<login>`, sees orgs `<…>`;
+- Google Cloud: signed in, default project `<id>`, expiry check installed;
+- per project: folder, repos cloned, credentials received or waiting, `/project-setup`
+  done (`.claude/project-setup.md` exists) or still to do;
+- cleanup: what was archived, and the date after which the archive can be deleted.
+
+Then give three first things to try in a project, e.g. "What's open on the board this week?",
+"Summarise what changed in <repo> since Monday", "Explain how <feature> works, for a client".
+Update the log with the date and any open items (waiting on access, projects not yet set up).
+
+## Step 8: PILOT ONLY, `review-deny`
+
+Read `<config>/team-onboard/deny-suggestions.md`. Merge duplicates, drop ones already covered
+by a rule, and group the rest by scope: this user, one project, the whole org. Show the list
+with the reason for each. Then ask which to apply:
+- user scope: add to `<config>/settings.json` (back up first);
+- project scope: add to that project's `.claude/settings.json` (or `settings.local.json` at a
+  non-git root) and note it for the project lead;
+- org scope: print them as one `permissions` JSON snippet for the admin console's managed
+  settings. Don't apply these locally as a substitute.
+Mark each entry `applied <date>`, `rejected (<reason>)` or `org: sent <date>` in the file.
