@@ -1,6 +1,6 @@
 ---
 name: project-setup
-description: Set up a repo or a multi-repo workspace for Claude Code. Audits the project, then writes CLAUDE.md (or AGENTS.md + a slim CLAUDE.md for Claude + Gemini projects), .claude settings with secret and PII deny rules, thin project skills for each external system and recurring workflow, knowledge indexes, direnv credential loading, a priorities file and workspace folder conventions. On re-runs it verifies, cleans up and optimises the existing setup (stale facts, drift, unused skills, bloat). Every run ends with a self-review of the setup and of this skill, logging proposed skill improvements. Replaces init-claude-md.
+description: Set up a repo or a multi-repo workspace for Claude Code. Audits the project, then writes CLAUDE.md (or AGENTS.md + a slim CLAUDE.md for Claude + Gemini projects), .claude settings with secret and PII deny rules, thin project skills for each external system and recurring workflow, knowledge indexes, direnv credential loading, a priorities file and workspace folder conventions. On re-runs it verifies, cleans up and optimises the existing setup (stale facts, drift, unused skills, bloat). Every run ends with a self-review of the setup and of this skill, logging proposed skill improvements.
 argument-hint: "[path] [--refresh [section]]"
 allowed-tools: Read, Write, Edit, Glob, Grep, Bash, Agent, AskUserQuestion
 disable-model-invocation: true
@@ -52,7 +52,7 @@ earlier runs.
 - `monorepo`: a git repo with workspace markers (`turbo.json`, `nx.json`, `pnpm-workspace.yaml`,
   `workspaces` in package.json) or more than 4 package manifests.
 - `workspace`: the target is not a git repo but holds one or more child git repos and/or
-  work folders (the norisma shape). Root CLAUDE.md covers the workspace; each child repo
+  work folders (e.g. a client folder with several repos plus investigation notes). Root CLAUDE.md covers the workspace; each child repo
   gets its own CLAUDE.md. With no child repos (a notes or admin folder): skip Phases 3, 6, 7
   and the TDD question, drop Audit Config, and offer a tidy-up in Phase 8 (loose files into
   topic folders, finished work to `archive/`; first grep live docs for links to moved files).
@@ -72,14 +72,14 @@ each child repo) and the in-folder `memory/MEMORY.md` it points to; plus any mem
 - `.claude/project-setup.md` exists → **maintenance mode**. Read it: earlier runs, shape,
   decisions, and items the user declined (don't propose those again unless the facts behind
   them changed). Skip 0e unless the log lacks an answer. Go to M1.
-- Else, if CLAUDE.md or AGENTS.md exists (hand-made or from `init-claude-md`), ask: full
+- Else, if CLAUDE.md or AGENTS.md exists (hand-made or generated, e.g. by `/init`), ask: full
   rewrite, diff review before overwriting, or update named sections only. Existing
   hand-written rules are evidence: keep anything still true, and never drop an "Out of
   scope" or safety rule without saying so.
 
-**0d. Telemetry (informational, non-blocking).** `grep -s OTEL_RESOURCE_ATTRIBUTES .envrc
-.vscode/settings.json`. If either is missing, say so in one line and offer the
-`repo-telemetry-setup` skill at the end.
+**0d. Companion skills (optional).** If the user has other setup skills installed (for
+example telemetry or audit skills) and a quick check shows the project isn't wired up for
+them, mention it in one line and offer them at the end. Skip this if there are none.
 
 **0e. Questions** (one call):
 1. Will Claude Code and Gemini CLI both work on this codebase? (multi-LLM → AGENTS.md mode)
@@ -87,7 +87,8 @@ each child repo) and the in-folder `memory/MEMORY.md` it points to; plus any mem
 3. Do you have a brief, SRS, PRD or handover doc to factor in? (path or skip)
 4. Repo mode only: is this repo shared with a team? Solo repo → `memory/` is committed. Team
    repo → `memory/` stays out of git via `.git/info/exclude`, so personal notes never reach the
-   team. (Workspaces are always the user's own, so `memory/` is committed there.)
+   team. (Workspaces are usually the user's own, so `memory/` is committed there unless the
+   workspace root is a shared repo.)
 
 ## Maintenance mode (re-runs)
 
@@ -246,12 +247,13 @@ Flag only real discrepancies, as `[file or area]: expected X, found Y`:
 
 ## Phase 7: Audit Config
 
-Resolve without new reads. Keep these exact keys, because `/project-audit` and
-`/progress-review` parse them:
+Resolve without new reads. A small machine-readable block that audit, review or CI-helper
+skills can parse instead of re-probing the project. Keep the key names stable once other
+skills rely on them; drop the section if nothing will read it:
 - `package_manager`: from lockfiles.
 - `test_runner`: from scripts and test configs, or "none configured".
 - `lint_cmd`: from linter config and scripts. If none, say "none configured" and name the
-  available fallback (`npx eslint .`, `ruff check .`, `npx wp-scripts lint-js`).
+  available fallback (e.g. `npx eslint .`, `ruff check .`).
 - `src_dirs`: source dirs relative to the root, comma-separated.
 - `exclude_dirs`: build output, dependency caches, vendored and generated code.
 - `docstring_style`: inferred from sampled files.
@@ -301,8 +303,9 @@ Read [references/templates.md](references/templates.md) and fill the templates.
   "Use `ls` for inventories" beats a list of every plugin.
 - Bold only the rules that cost money or data when missed (deploy-on-push branches,
   production-only DBs, currency).
-- Absolute dates. Plain words. No Markdown tables unless the user's global CLAUDE.md allows them.
-- Budgets: CLAUDE.md/AGENTS.md ≤150 lines excluding Audit Config (norisma's is under 90);
+- Absolute dates. Plain words. Follow the formatting rules in the user's global CLAUDE.md.
+- Budgets: CLAUDE.md/AGENTS.md ≤150 lines excluding Audit Config (a well-kept one is often
+  under 90);
   multi-LLM CLAUDE.md ≤40 lines; skills ≤80; INDEX files hold gotchas and a topic list only.
 - Workspace root CLAUDE.md must include the working rule: "Check the matching folder before
   starting on a topic; move finished investigation folders to `archive/`."
@@ -311,7 +314,7 @@ Read [references/templates.md](references/templates.md) and fill the templates.
 
 One short summary: files written (paths), sections skipped and why, placeholders the user
 must fill (secret paths, skill gotchas), open questions, and next steps: `direnv allow`,
-`/project-audit` for a baseline, `repo-telemetry-setup` if 0d flagged it, and committing the
+any companion skills flagged in 0d, and committing the
 setup on a branch (offer; don't do it unasked). In maintenance mode, lead with what changed
 since the last run and the line counts before and after.
 
@@ -330,8 +333,8 @@ Two reviews: first of the setup this run produced, then of this skill.
   An answer of "none yet" that the Status section backs up counts as correct.
 - Static checks: line budgets; every path and link resolves; every skill has `name` and a
   trigger-rich `description` and is pointed to from CLAUDE.md; no secret values or personal
-  data in any written file; no rule duplicated from `<config>/CLAUDE.md`; no Markdown tables
-  if the global file bans them; `.gitignore` covers `.secrets/`, `.env*`, `*.pii.*` and
+  data in any written file; no rule duplicated from `<config>/CLAUDE.md`; formatting follows
+  the global file's style rules; `.gitignore` covers `.secrets/`, `.env*`, `*.pii.*` and
   `CLAUDE.local.md`; `autoMemoryDirectory` is set and resolves in the root and every child repo;
   `memory/` is tracked in workspaces and solo repos and excluded in team repos.
 - Fix defects that are clearly yours (a broken path, a missing pointer) straight away and

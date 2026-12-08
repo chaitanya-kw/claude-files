@@ -12,7 +12,7 @@ With no child repos, drop Stack, Dev commands, Architecture and Audit Config.
 
 ## Project
 
-<One short paragraph: client/product, what each repo is for, who runs it.>
+<One short paragraph: the product or client, what each repo is for, who runs it.>
 - **<repo-a>**: <one line>.
 - **<repo-b>**: <one line>.
 - **<folder>**: <e.g. generated reports only, no code>.
@@ -21,7 +21,7 @@ Work is tracked on <tracker>. For <triage/issue rules>, use the `<skill>` skill.
 
 ## Stack
 
-<Languages, frameworks, hosting per repo, package management quirks (e.g. "no Composer: plugins are vendored and committed"). One or two sentences.>
+<Languages, frameworks, hosting per repo, package management quirks (e.g. "no package manager: third-party libraries are vendored and committed"). One or two sentences.>
 
 ## Dev commands
 
@@ -66,7 +66,7 @@ For <task>, use the `<skill>` skill. <One line on the access path and the read-o
 ## Conventions
 
 - <Only what the code actually does.>
-- Deliverables: <formats the user wants, e.g. `.md` and `.csv`, never Office files>.
+- Deliverables: <formats the user wants for reports and exports>.
 
 ## Out of scope
 
@@ -251,7 +251,7 @@ Related: <other skill or file>.
 ```markdown
 # Current priorities: <board name>
 
-<How priorities map to the tracker, e.g. one parent issue per priority plus an Adhoc catch-all.>
+<How priorities map to the tracker, e.g. one parent issue per priority.>
 
 1. <Priority>: [<repo> #<n>](<url>)
 2. <Priority> (**on hold**): [<repo> #<n>](<url>)
