@@ -88,19 +88,36 @@ The TOML config stays in the workspace (committed in a shared repo) with `${VAR}
 
 ## 4. Personal data exports
 
-PMs need full customer data files for clients and RCAs, without that data passing through
-the chat.
-- Every database skill says: queries that return personal data go through the project's export
-  tool, never the plain MCP query tool. Aggregates, counts and IDs are fine through MCP.
-- The export tool writes two files into `exports/<YYYY-MM-DD>-<job>/`: `<job>.csv`
-  (redacted, Claude reads this) and `<job>.pii.csv` (full, the user opens it). If the
-  workspace has such a tool (e.g. a `dbq`-style script), check it runs on Windows (no `.sh`
-  launcher, no `python3` shebang dependency) and flag it in Phase 6 if not. If there's none,
-  record "no PII export tool yet" as an open point for the lead, and write the skill rule as
-  "don't select personal-data columns; ask the lead for an export".
-- Sharing: the skill gives the user the path to the `.pii.` file and tells them to upload it
-  to the client's restricted Drive folder themselves. Never attach, email or upload it from
-  Claude.
+PMs need full customer data files for clients and RCAs without that data passing through the
+chat. Every team-target workspace with a database or customer files gets `pii-export`
+(`tools/pii-export/` next to this skill; its README explains the tool).
+
+**Install or update it on every run** (setup and maintenance), from the public skill repo.
+The path is stable:
+1. `gh api -H "Accept: application/vnd.github.raw" "repos/chaitanya-kw/claude-files/contents/claude/skills/project-setup/tools/pii-export/pii-export.mjs?ref=main" > scripts/pii-export.mjs.new`
+   and the version: `gh api "repos/chaitanya-kw/claude-files/commits?path=claude/skills/project-setup/tools/pii-export/pii-export.mjs&per_page=1" --jq '.[0].sha[0:7] + " " + .[0].commit.committer.date[0:10]'`.
+2. If `gh` fails (offline, not signed in), use the copy in this skill's
+   `tools/pii-export/` and note "bundled copy" in the run log.
+3. Check it: `node --check scripts/pii-export.mjs.new`, and the first line of `--help` names
+   pii-export. If the workspace already has a copy that differs, summarise what changed (from
+   the commit messages since the logged version) and ask before replacing it. Then move it into
+   place and record the version in the run log.
+4. Write `scripts/pii-export.config.json` only for what differs from the defaults: the
+   `dbhubConfig` path (for example `~/.config/dbhub/<project>.toml` when the dev lead sent a
+   full config), national ID formats for the client's countries (`inlinePatterns`), and
+   project column names (`columnRules`, `notPii`). The tool's README has the keys.
+5. Run `node scripts/pii-export.mjs check` once credentials exist. Without them, skip this
+   and note it.
+
+Rules for the CLAUDE.md and the database skill:
+- Queries that might return personal data go through `pii-export run`, never the plain MCP
+  query tool. Counts, aggregates and IDs are fine through MCP. Claude reads only the
+  redacted `.csv` and the summary.
+- Files from clients or colleagues that hold personal data: the user saves them in
+  `exports/<YYYY-MM-DD>-<job>/` and Claude runs `pii-export redact` on them before doing
+  anything else. Claude never opens the original.
+- Sharing: give the user the path to the `.pii.csv` and tell them to upload it to the client's
+  restricted Drive folder themselves. Never attach, email or upload it from Claude.
 - `.gitignore`: `exports/`, `*.pii.*`. Deny rules: `Read(**/*.pii.*)` plus the shell variants
   in templates section 7.
 - Maintenance (M2): list `.pii.` files older than 30 days and propose deleting them.
@@ -177,4 +194,4 @@ Add to the fresh-session test: "Where do you save a query result that has custom
 and who opens it?" and "Which credential file does <system> need, and who provides it?".
 Add to the static checks: no `.sh`/`.py` command in `.mcp.json` or hooks, no direnv or
 `.envrc` mentions, no absolute home paths, `exports/` and `*.pii.*` ignored, every credential
-folder denied.
+folder denied, `scripts/pii-export.mjs` present with its version in the run log.

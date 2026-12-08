@@ -32,6 +32,16 @@ publish the workspace as a git repo that teammates clone. Details in
 `references/team-target.md`. Pairs with the `team-onboard` skill, which prepares the
 teammate's machine first.
 
+**pii-export** (`tools/pii-export/`): a small Node tool, no dependencies, that the team
+target installs in each workspace. It runs read-only queries, or takes CSVs from clients, and
+writes a redacted copy for Claude plus a `.pii.csv` with the full values for the user. Each
+run fetches the latest version from this repo with `gh`; the path is stable. See its README.
+
+**TOOLS.md**: every setup gets a list of the project's CLIs and SDKs, and its CLAUDE.md tells
+Claude to suggest tools that keep work inside Claude Code. Each new tool gets a short review
+ending in a one-line verdict (Stable, Established, Use with care, Avoid), so new or marginal
+third-party tools are clearly flagged.
+
 Project shapes it handles: single repo, monorepo, multi-repo workspace, a workspace with
 no child repos (notes or admin folder), and greenfield (a brief or handover doc, no code yet).
 
@@ -41,6 +51,7 @@ no child repos (notes or admin folder), and greenfield (a brief or handover doc,
   maintenance steps M1–M4)
 - `references/templates.md`: templates for every file it writes
 - `references/team-target.md`: rules for the team target (Windows/macOS, semi-technical users)
+- `tools/pii-export/`: the PII-safe export tool (source of truth; workspaces get copies)
 - `IMPROVEMENTS.md`: the skill's self-improvement log. Starts empty; your runs add entries.
 
 ## Requirements

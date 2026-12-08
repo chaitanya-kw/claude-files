@@ -63,6 +63,10 @@ For <task>, use the `<skill>` skill. <One line on the access path and the read-o
 - **<System>**: use the `<skill>` skill.
 - Other integrations: <names only>.
 
+## Tools
+
+When a task needs data or an action from another system, suggest a CLI or SDK that can do it from here instead of sending the user to a web UI or another app. Check `TOOLS.md` first. For a tool not listed there, give a short review (who maintains it, how old it is, how recent its last release is, how widely it's used, what access it needs) ending in a one-line verdict: **Stable** (vendor-official, maintained), **Established** (widely used community tool, active), **Use with care** (new, small or single-maintainer third party: not as well tested or reviewed), or **Avoid** (archived, unmaintained or unclear source). Install only with the user's OK, prefer read-only access, and add adopted tools to `TOOLS.md`.
+
 ## Conventions
 
 - <Only what the code actually does.>
@@ -131,6 +135,10 @@ Claude's notes from past sessions: `memory/` (index in `memory/MEMORY.md`). Stab
 ## Development approach
 
 <TDD on: "Write tests first. Run the suite after every logical change. Refactor only on green. If a test looks wrong, stop and raise it." TDD per-task: "Ask at the start of each task whether to use TDD." TDD off: omit.>
+
+## Tools
+
+When a task needs data or an action from another system, suggest a CLI or SDK that can do it from here instead of sending the user to a web UI or another app. Check `TOOLS.md` first. For a tool not listed there, give a short review (who maintains it, how old it is, how recent its last release is, how widely it's used, what access it needs) ending in a one-line verdict: **Stable** (vendor-official, maintained), **Established** (widely used community tool, active), **Use with care** (new, small or single-maintainer third party: not as well tested or reviewed), or **Avoid** (archived, unmaintained or unclear source). Install only with the user's OK, prefer read-only access, and add adopted tools to `TOOLS.md`.
 
 ## Conventions
 
@@ -371,3 +379,30 @@ Shape: <repo | monorepo | workspace | greenfield>. Multi-LLM: <yes/no>. TDD: <on
 ```
 
 No client names, personal data or secrets in entries.
+
+## 12. TOOLS.md (workspace or repo root)
+
+```markdown
+# Tools for this project
+
+The CLIs and SDKs used here, so tasks run from Claude Code instead of other apps. Check this
+list before suggesting a tool. Add a line when the user adopts one; update the verdict when
+it changes.
+
+How to review a new tool (two or three lookups, no more):
+- GitHub: `gh repo view <owner>/<repo> --json owner,stargazerCount,createdAt,pushedAt,isArchived,licenseInfo,latestRelease`
+- npm: `npm view <package> maintainers time.created time.modified version`
+- PyPI: `curl -s https://pypi.org/pypi/<package>/json` (author, release dates)
+- Vendor-official means published by the company whose system it talks to (GitHub's `gh`,
+  Google's `gcloud`, a vendor's own SDK).
+
+## Adopted
+
+- <tool> (<CLI | SDK>, `<install command>`): <what it's for here>. Verdict: <Stable | Established | Use with care> (<one clause why>), reviewed <YYYY-MM-DD>. Auth: <how, and where the credential lives>. Access: <read-only | read-write>.
+
+## Rejected
+
+- <tool>: <why>, <YYYY-MM-DD>.
+```
+
+Seed it with the tools the setup already uses (gh, gcloud/bq, DBHub, pii-export, project CLIs).

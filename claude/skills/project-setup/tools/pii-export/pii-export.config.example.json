@@ -1,0 +1,14 @@
+{
+  "launcher": "scripts/dbhub.mjs",
+  "dbhubConfig": "db/dbhub.toml",
+  "maxRows": 200000,
+  "timeoutSeconds": 300,
+  "exportsDir": "exports",
+  "columnRules": [
+    { "type": "ssn", "pattern": "customer_ref_no" }
+  ],
+  "inlinePatterns": [
+    { "type": "ssn", "regex": "(?<![0-9])[0-7][0-9][01][0-9]{3}[0-9]{5}(?![0-9])" }
+  ],
+  "notPii": ["order_status", "product_name"]
+}

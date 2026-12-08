@@ -14,8 +14,7 @@ work lives, and which skill to load for each external system. Output must be **a
 terse and high-signal**. Every line earns its place: no boilerplate, no aspirations, nothing
 inferable from the stack.
 
-Templates for every file are in [references/templates.md](references/templates.md). Read it
-before Phase 9, not earlier.
+Templates for every file: [references/templates.md](references/templates.md). Read it in Phase 9.
 
 Target: `$ARGUMENTS` path if given, else the current working directory. `--refresh <section>`
 updates only that part of an existing setup (go straight to Phase 0c with "update sections").
@@ -294,6 +293,8 @@ Read [references/templates.md](references/templates.md) and fill the templates.
   doesn't cover it). If a child repo already **tracks** `settings.local.json`, don't edit it;
   ask the user how to handle that repo.
 - Create only approved folders, each with a one-line README if its purpose isn't obvious.
+- **TOOLS.md** (every setup; template 12): seeded with the CLIs, SDKs and MCP servers found in
+  Phase 4. CLAUDE.md's Tools section points to it. Maintenance: re-check verdicts older than 6 months.
 - **Run log**: create or update `.claude/project-setup.md` (template in references). Record
   the date, mode, shape, answers from 0e, what was written or changed, items the user
   declined (with the reason), and open points. Maintenance runs read this, so keep it terse.
@@ -302,7 +303,6 @@ Read [references/templates.md](references/templates.md) and fill the templates.
 
 - Facts, not aspirations. Omit a section with nothing non-trivial to say.
 - Point, don't copy: link to the INDEX, skill, doc or `ls` command instead of restating it.
-  "Use `ls` for inventories" beats a list of every plugin.
 - Bold only the rules that cost money or data when missed (deploy-on-push branches,
   production-only DBs, currency).
 - Absolute dates. Plain words. Follow the formatting rules in the user's global CLAUDE.md.
@@ -313,11 +313,10 @@ Read [references/templates.md](references/templates.md) and fill the templates.
 
 ## Phase 10: Report
 
-One short summary: files written (paths), sections skipped and why, placeholders the user
-must fill (secret paths, skill gotchas), open questions, and next steps: `direnv allow` (team
-target: which credential files to get from whom), any companion skills flagged in 0d, and committing the
-setup on a branch (offer; don't do it unasked). In maintenance mode, lead with what changed
-since the last run and the line counts before and after.
+One short summary: files written, sections skipped and why, placeholders to fill, open
+questions, and next steps: `direnv allow` (team target: which credential files to get from
+whom), companion skills from 0d, committing the setup on a branch (offer; don't do it unasked).
+Maintenance mode: lead with what changed since the last run and line counts before and after.
 
 ## Phase 11: Self-review (every run)
 
@@ -343,12 +342,10 @@ Two reviews: first of the setup this run produced, then of this skill.
   say so. Anything needing a judgment call goes to the user as a proposal. Record the
   results in the run log.
 
-**11b. Review this skill.** Ask: what did this run need that the skill didn't say, what
-did the skill say that was wrong or wasted reads/questions, and which defects in 11a trace
-back to a skill instruction or template? Write each finding as an entry in `IMPROVEMENTS.md`
-next to this SKILL.md (create it if missing), using the template in references:
-date, project shape (no client names or personal data), observation, proposed edit to
-SKILL.md or templates.md, status `proposed`. Skip it if nothing came up. Don't write filler.
+**11b. Review this skill.** What did this run need that the skill didn't say, what was wrong
+or wasted reads/questions, and which 11a defects trace back to a skill instruction or template?
+Write each finding to `IMPROVEMENTS.md` next to this SKILL.md (template 11; no client names or
+personal data), status `proposed`. Skip it if nothing came up. Don't write filler.
 
 Then show the user the new entries and ask whether to apply them now. If yes, edit SKILL.md
 or `references/templates.md`, keep the ground rules intact, keep SKILL.md under ~350 lines
