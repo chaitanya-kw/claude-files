@@ -5,7 +5,7 @@ are shapes, not forms: keep the order and style, and drop what doesn't apply.
 
 ## 1. Workspace root CLAUDE.md (non-git root holding several repos and work folders)
 
-With no child repos, drop Stack, Dev commands, Architecture and Audit Config.
+With no child repos, drop Stack, Dev commands, Architecture and Audit Config. If the workspace holds a brief or plan, add template 2's Status section after Project.
 
 ```markdown
 # CLAUDE.md
@@ -45,6 +45,7 @@ The workspace root is not a git repo. Besides the repos, earlier work lives here
 - `<investigations-folder>/`: <one dated subfolder per investigation (findings `.md`, `sql/`, inputs)>, e.g. `<example-2026-01-01>/`.
 - `data-exports/`: query output only (CSV/JSON), one subfolder per job. SQL, inputs and write-ups go with the investigation they belong to.
 - `archive/`: finished one-off work, read for history only. Move a finished investigation folder here rather than leaving it at the root.
+- Shared Google Drive folder: <url>. **Ask before reading from it**; it can be large and messy.
 - Credentials live in `.secrets/` and are loaded by `.envrc` (direnv): `<VAR>` for <tool>. Never print key files.
 - Claude's notes from past sessions: `memory/` (index in `memory/MEMORY.md`). Stable rules get promoted into this file; dated findings go to their topic folder.
 
@@ -106,6 +107,9 @@ Claude's notes from past sessions: `memory/` (index in `memory/MEMORY.md`). Stab
 ## Status (<date>)
 
 <Greenfield or mid-decision only: what exists, which decisions are open and what blocks them, what not to start yet. If there's no git repo: the `.gitignore` entries required before `git init`. Delete this section once the code and decisions exist.>
+- **Blocked on <who>:** <decision or input> (<what it blocks>).
+- **Can start without <blocker>:** <work that needs no open decision>.
+- <When true:> No repos or code yet, so no build, test or lint commands.
 
 ## Stack
 
@@ -352,7 +356,7 @@ Then the user runs `direnv allow`. Never write key contents.
 ```markdown
 # project-setup run log
 
-Shape: <repo | monorepo | workspace | greenfield>. Multi-LLM: <yes/no>. TDD: <on/off/per-task>.
+Shape: <repo | monorepo | workspace | greenfield>. Multi-LLM: <yes/no>. TDD: <on/off/per-task>. Shared Drive folder: <url | none> (ask before reading).
 
 ## Declined (don't re-propose unless the facts change)
 

@@ -49,11 +49,12 @@ apply any `accepted` entries not yet in this file: lessons from earlier runs.
 - `repo`: the target is a git repo.
 - `monorepo`: a git repo with workspace markers (`turbo.json`, `nx.json`, `pnpm-workspace.yaml`,
   `workspaces` in package.json) or more than 4 package manifests.
-- `workspace`: the target is not a git repo but holds one or more child git repos and/or
-  work folders (e.g. a client folder with several repos plus investigation notes). Root CLAUDE.md covers the workspace; each child repo
-  gets its own CLAUDE.md. With no child repos (a notes or admin folder): skip Phases 3, 6, 7
-  and the TDD question, drop Audit Config, and offer a tidy-up in Phase 8 (loose files into
-  topic folders, finished work to `archive/`; first grep live docs for links to moved files).
+- `workspace`: not a git repo, but holds child git repos and/or work folders (e.g. a client
+  folder with repos plus investigation notes). Root CLAUDE.md covers the workspace; each child
+  repo gets its own. With no child repos: skip Phases 3, 6, 7 and the TDD question, drop Audit
+  Config, and offer a tidy-up in Phase 8 (loose files into topic folders, finished work to
+  `archive/`; first grep live docs for links to moved files). If it also holds a brief or plan,
+  add the Status section from template 2 (blockers, what may start today, no build commands).
 - `greenfield`: no source code or manifests yet, and usually not a git repo: only a brief,
   handover or planning docs. Skip Phases 1–3 and 6. Take the planned layout, stack and
   constraints from the brief. Use the repo template with its Status section for open
@@ -82,13 +83,14 @@ audit) and the project isn't wired up for them, mention it in one line and offer
 1. Will Claude Code and Gemini CLI both work on this codebase? (multi-LLM → AGENTS.md mode)
 2. Single-LLM only: TDD as the default? (on / off / ask per task). Multi-LLM is always on.
 3. Do you have a brief, SRS, PRD or handover doc to factor in? (path or skip)
-4. Repo mode only: is this repo shared with a team? Solo repo → `memory/` is committed. Team
-   repo → `memory/` stays out of git via `.git/info/exclude`, so personal notes never reach the
-   team. (Workspaces are usually the user's own, so `memory/` is committed there unless the
-   workspace root is a shared repo.)
+4. Repo mode only: shared with a team? Solo → `memory/` committed; team → excluded via
+   `.git/info/exclude`. (Workspaces: committed unless the root is a shared repo.)
 5. Who works in this setup? Just me (default) / a semi-technical teammate, often on Windows /
    a shared workspace repo for teammates. Either of the last two → **team target**: read
    [references/team-target.md](references/team-target.md) now; its rules replace the defaults it names.
+6. Shared Google Drive folder for the project? (URL, or skip.) Record it in the workspace map
+   and run log as "ask before reading": often large and messy. Don't open it during setup.
+Ask only the questions that apply; over 4, use a second call.
 
 ## Maintenance mode (re-runs)
 
@@ -99,17 +101,14 @@ INDEX files, PRIORITIES.md, `.mcp.json`, and `MEMORY.md`. Then:
 - every path, folder, script, skill and file named in context files exists, and every link resolves;
 - `autoMemoryDirectory` still matches the folder's real location (it breaks if the project
   moves), and `memory/MEMORY.md` is under 200 lines (only that much is loaded);
-- branch and deploy facts still hold (rerun the Phase 3 probes: last commits, divergence,
-  workflow triggers);
+- branch and deploy facts still hold (rerun the Phase 3 probes);
 - commands still exist in manifests; Audit Config values still match;
 - the inconsistencies listed last run: fixed (remove), still open (keep), or new ones (Phase 6).
 
 **M2. Find drift.**
-- New or changed work since the last run date in the log: new child repos, folders, workflows,
-  manifests, integrations or env var names; folders in the workspace map that are gone; top-level
-  folders not in the map.
-- Investigation folders that look finished (no file changed in 30+ days, findings written):
-  propose moving them to `archive/`.
+- New or changed work since the last run: child repos, folders, workflows, manifests,
+  integrations, env var names; map folders now gone; top-level folders not in the map.
+- Investigation folders that look finished (no change in 30+ days): propose `archive/`.
 - `PRIORITIES.md` "Last verified" older than 30 days: propose re-verifying against the tracker.
 - INDEX files: topic files on disk but not listed, listed but missing.
 - Auto-memory: read the in-folder `memory/MEMORY.md`. Project-wide stable facts to promote into
@@ -119,11 +118,9 @@ INDEX files, PRIORITIES.md, `.mcp.json`, and `MEMORY.md`. Then:
 
 **M3. Measure use.** Session transcripts are in `<config>/projects/<slug>/*.jsonl`. Since the
 last run, count per project skill how often it was invoked
-(`grep -lE '"skill":"<name>"|<command-name>/<name></command-name>' ... | wc -l`, which
-catches Skill tool calls and skills the user typed as `/<name>`). Also grep for
-repeated user corrections ("no,", "wrong", "I told you", "don't") and recurring manual
-instructions that a CLAUDE.md line or skill should hold. Report counts, not transcript text,
-and never quote customer data.
+(`grep -lE '"skill":"<name>"|<command-name>/<name></command-name>' ... | wc -l`: Skill calls
+and `/<name>`). Also grep for repeated corrections ("no,", "wrong", "I told you", "don't") and
+recurring manual instructions. Report counts, not transcript text; never quote customer data.
 
 **M4. Optimise.** Propose, in this order:
 1. Fixes for false or stale statements (highest value: a wrong fact is worse than none).
@@ -229,8 +226,9 @@ From Phases 3–4, propose (don't write yet):
   and enforces read-only.
 - **Permissions**: deny reads of `.env*`, key files, tool output with personal data, and
   `**/*.pii.*` (adopt the `.pii.` naming convention for files holding personal data).
-  Allow-list the read-only commands the recurring workflows need. If an LSP plugin matches
-  the main language, suggest enabling it and disabling unrelated ones.
+  Allow-list the read-only commands the recurring workflows need. Suggest a matching LSP plugin.
+  Client lists with personal data expected (any target): offer pii-export in `scripts/`
+  (`redact` needs no database) and allow `Bash(node scripts/pii-export.mjs redact *)`.
 - **Priorities file**: if work is tracked on a board, `PRIORITIES.md` listing current
   priorities with links, a closed section and a "Last verified: <date>" line.
 - **Workspace folders** (workspace mode): `data-exports/` (query output only, one subfolder
