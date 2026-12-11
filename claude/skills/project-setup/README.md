@@ -30,6 +30,9 @@ and which skill to load for each external system.
 - **Every run** ends with a self-review: a fresh-session test of the written `CLAUDE.md`,
   static checks, and lessons about the skill itself logged to `IMPROVEMENTS.md` for you to
   accept or reject. Over time the skill adapts to the way you work.
+- **Shared copy:** every change to the skill, from a self-review or any other edit, is synced
+  to this repo (skill files and this README), reviewed as a diff, then committed and pushed
+  straight to `main`.
 
 **Team target** (chosen in the first questions): for setups used by semi-technical teammates,
 often on Windows. Credentials load from `~/.config/<tool>/` files read by Node launchers (no

@@ -213,19 +213,16 @@ This is the part sessions most often get wrong, so be exact.
 
 From Phases 3–4, propose (don't write yet):
 
-- **Project skills**, one per external system or recurring workflow that needs more than two
-  lines of instruction: a DB, an API or CLI, a tracker's triage rules, a weekly report. Each
-  candidate: name, trigger phrases, and the 3–6 facts it would hold (auth and where it loads
-  from, read-only vs write and the confirm-before-write rule, safety limits, gotchas,
-  fallback when the tool is down). CLAUDE.md then holds one pointer line per skill.
-- **Knowledge index**: when a topic will accumulate learned facts (DB schema, API quirks),
-  a `<topic>/INDEX.md` that says "read this first, then only the topic file you need; add
-  what you learn", holds cross-cutting gotchas, and lists topic files.
+- **Project skills**, one per external system or recurring workflow needing more than two
+  lines (a DB, API/CLI, tracker triage, weekly report): name, triggers, and 3–6 facts (auth
+  source, read-only vs confirm-before-write, safety limits, gotchas, fallback). CLAUDE.md
+  holds one pointer line per skill.
+- **Knowledge index**: for a topic that accumulates facts (DB schema, API quirks), a
+  `<topic>/INDEX.md` (template 5): read first, gotchas, topic file list.
 - **Credential loading**: if tools need keys, `.envrc` (direnv) exporting *paths* to files in
   `.secrets/`, both gitignored, plus a CLAUDE.md line "never print key files". Team target: team-target.md §2.
-- **MCP servers**: if a DB or service would be queried often, a `.mcp.json` entry whose command
-  is a launcher in `scripts/` that reads secrets from outside the repo (e.g. `~/.config/<tool>/`)
-  and enforces read-only.
+- **MCP servers**: for an often-queried DB or service, a `.mcp.json` launcher in `scripts/`
+  that reads secrets from outside the repo and enforces read-only (template 9).
 - **Permissions**: deny reads of `.env*`, key files, tool output with personal data, and
   `**/*.pii.*` (adopt the `.pii.` naming convention for files holding personal data).
   Allow-list the read-only commands the recurring workflows need. Suggest a matching LSP plugin.
@@ -233,9 +230,8 @@ From Phases 3–4, propose (don't write yet):
   (`redact` needs no database) and allow `Bash(node scripts/pii-export.mjs redact *)`.
 - **Priorities file**: if work is tracked on a board, `PRIORITIES.md` listing current
   priorities with links, a closed section and a "Last verified: <date>" line.
-- **Workspace folders** (workspace mode): `data-exports/` (query output only, one subfolder
-  per job), `archive/` (finished one-off work, read for history only), and the convention
-  "one dated folder per investigation: findings `.md`, `sql/`, inputs".
+- **Workspace folders**: `data-exports/` (query output, one subfolder per job), `archive/`
+  (finished work), and "one dated folder per investigation: findings `.md`, `sql/`, inputs".
 
 ## Phase 6: Inconsistencies
 
@@ -347,7 +343,12 @@ or wasted reads/questions, and which 11a defects trace back to a skill instructi
 Write each finding to `IMPROVEMENTS.md` next to this SKILL.md (template 11; no client names or
 personal data), status `proposed`. Skip it if nothing came up. Don't write filler.
 
-Then show the user the new entries and ask whether to apply them now. If yes, edit SKILL.md
-or `references/templates.md`, keep the ground rules intact, keep SKILL.md under ~350 lines
-(merge or cut before adding), and mark the entries `accepted`. Declined entries get
-`rejected` and a reason, so later runs don't propose them again.
+Show the user the new entries and ask whether to apply them now. If yes, edit SKILL.md or
+`references/templates.md` (ground rules intact; SKILL.md under ~350 lines, merge or cut before
+adding) and mark them `accepted`. Declined: `rejected` plus a reason, so they aren't re-proposed.
+
+**Shared copy.** After every change to this skill (11b or any other edit), sync it to
+`claude/skills/project-setup/` in `chaitanya-kw/claude-files` (local clone `~/repos/chaits-claude-files`):
+fetch and fast-forward `main` first, copy the changed files, update the skill's README (and the
+repo README's skills table if the description changed) to match, review `git diff` (only this
+change; no client names), then commit and push straight to `main`.
