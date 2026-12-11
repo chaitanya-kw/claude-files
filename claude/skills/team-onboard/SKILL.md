@@ -52,7 +52,8 @@ and git. So:
 ## Step 0: Pre-flight
 
 1. Read `<config>/team-onboard/log.md` if it exists. It says which steps are done; resume at
-   the first open one and tell the user that's what you're doing. With `add-project <name>`,
+   the first open one and tell the user that's what you're doing. If every step is done, go
+   to Step 0b. With `add-project <name>`,
    go straight to Step 5 for that project. With `review-deny`, go to Step 8.
 2. Detect the platform: `uname -s` (`MINGW*`/`MSYS*` = Windows with Git Bash, `Darwin` = macOS).
    On Windows, also run `cmd //c "echo %USERPROFILE%"` and note whether Desktop and Documents
@@ -68,6 +69,27 @@ and git. So:
      Projects (which?), Cowork, anything else.
 5. Create `<config>/team-onboard/log.md` from the template and record the answers (project
    names and org names only).
+
+### Step 0b: Already onboarded: bring the setup up to date
+
+When the log exists, every step from 1 to 7 is ticked and no argument was given, there's
+nothing to resume. Don't redo onboarding. Say in one sentence that onboarding is done, and
+offer to check their setup against the current version of this skill (they may have copied a
+newer version with changes to the steps). If they say yes, compare, don't assume:
+1. **Global CLAUDE.md block:** fill in the template (templates.md section 1) the way Step 4a
+   would today, using what the log says they use, and compare it with what's between the
+   `team-onboard` markers. If it differs, summarise the difference in plain words and ask
+   before replacing the block (back up first).
+2. **User settings:** list baseline rules from templates.md that are missing from
+   `<config>/settings.json` and ask before adding them. Never remove their existing rules.
+3. **Hooks and scripts:** compare the installed `gcloud-auth-check.sh` with the one next to
+   this file; if they differ, ask and copy it over.
+4. **Steps that are new or changed since they onboarded** and apply to them (for example a
+   step for a tool the log says they use, whose result Step 7 can't find): explain what the
+   step does and why, and run just that step if they agree.
+5. Run the Step 7 checks again and add `- <YYYY-MM-DD> updated to the current skill: <what
+   changed, or "nothing to change">` under the log's last line.
+If nothing differs, say so and stop.
 
 ## Step 1: Tools
 

@@ -33,7 +33,10 @@ explains each step in plain words and asks before every install, sign-in, move o
 8. **Hand-over**: the user runs `/project-setup` in each project folder (team target).
 
 Progress is logged in `~/.claude/team-onboard/log.md`, so the skill can be re-run to continue,
-or with `add-project <name>` later.
+or with `add-project <name>` later. Re-running it after onboarding is finished (for example
+after copying a newer version of the skill) compares their setup with the current steps and
+offers to apply what changed: the global CLAUDE.md block, missing settings rules, the hook
+script and any new step that applies to them.
 
 ## Pilot-only part
 
