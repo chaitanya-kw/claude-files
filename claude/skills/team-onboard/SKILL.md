@@ -1,6 +1,6 @@
 ---
 name: team-onboard
-description: Onboard a semi-technical team member (usually a PM on Windows, sometimes macOS) to Claude Code. Installs and signs in the tools (git, gh, Node, Python, gcloud), sets up a gcloud login-expiry check, writes safe global defaults, creates a general-tasks folder for one-off work and one workspace folder per project with its repos cloned, brings in useful context from earlier Claude use (old project folders, memory, claude.ai Project instructions) and clears out the rest, then hands each project to /project-setup. Resumable; re-run it to continue or to add a project. Also `/team-onboard review-deny` (pilot only) to review deny-rule suggestions collected while working.
+description: Onboard a semi-technical team member (usually a PM on Windows, sometimes macOS) to Claude Code. Installs and signs in the tools (git, gh, Node, Python, gcloud), sets up a gcloud login-expiry check, writes safe global defaults, creates a general-tasks folder for one-off work and one workspace folder per project with its repos cloned, brings in useful context from earlier Claude use (old project folders, memory, claude.ai Project instructions) and clears out the rest, then hands each project to /project-setup. Resumable; re-run it to continue or to add a project. Also `/team-onboard review-deny` (pilot admin only, opt-in) to review deny-rule suggestions collected while working.
 argument-hint: "[review-deny | add-project <name>]"
 allowed-tools: Read, Write, Edit, Glob, Grep, Bash, AskUserQuestion
 disable-model-invocation: true
@@ -130,9 +130,17 @@ b. **User settings** (`<config>/settings.json`): merge the baseline permissions 
    templates.md. Keep existing rules; if an existing allow rule is broader than the baseline
    deny (for example `Bash(*)` or bypass mode), flag it and recommend removing it.
 c. **General-tasks folder**: see Step 4c below.
-d. **PILOT ONLY: deny-rule suggestions.** Read pilot-deny-rules.md and add its block to the
-   global CLAUDE.md, between its own markers. Remove this step, Step 8 and that reference file
-   before the skill is shared org-wide.
+d. **PILOT ONLY, opt-in: deny-rule suggestions.** This is for the Claude org admin running
+   the pilot, not for everyone. Ask once (AskUserQuestion): "Are you the Claude org admin
+   running the pilot? If yes, I'll note where a safety rule would have helped while you
+   work, for you to review later with `/team-onboard review-deny`." Options: "Yes, I'm the
+   pilot admin" / "No".
+   - **No** (the default if they're unsure): skip it, don't mention it again, and log
+     `pilot deny block: no`.
+   - **Yes:** read pilot-deny-rules.md and add its block to the global CLAUDE.md, between its
+     own markers, with `<config>` replaced by the resolved path so normal sessions can find
+     the file. Log `pilot deny block: yes`.
+   Remove this step, Step 8 and that reference file before the skill is shared org-wide.
 
 ### Step 4c: General-tasks folder
 
@@ -199,7 +207,13 @@ Update the log with the date and any open items (waiting on access, projects not
 
 ## Step 8: PILOT ONLY, `review-deny`
 
-Read `<config>/team-onboard/deny-suggestions.md`. Merge duplicates, drop ones already covered
+If the global CLAUDE.md has no `team-onboard:pilot-deny` block (the log says
+`pilot deny block: no`), say in one sentence that rule suggestions are only collected for the
+pilot admin, so there's nothing to review, and stop. If they say they are the pilot admin, run
+Step 4d now.
+
+Read `<config>/team-onboard/deny-suggestions.md`. If it doesn't exist yet, say no suggestions
+have been collected so far, and stop. Merge duplicates, drop ones already covered
 by a rule, and group the rest by scope: this user, one project, the whole org. Show the list
 with the reason for each. Then ask which to apply:
 - user scope: add to `<config>/settings.json` (back up first);

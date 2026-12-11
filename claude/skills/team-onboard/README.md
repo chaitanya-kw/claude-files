@@ -39,8 +39,10 @@ or with `add-project <name>` later.
 
 `references/pilot-deny-rules.md`, Step 4d and Step 8 (`/team-onboard review-deny`) make the
 pilot user's Claude collect permission-rule suggestions while they work, for an org admin to
-turn into managed settings. Remove them before sharing the skill org-wide (the reference file
-lists exactly what to delete).
+turn into managed settings. It's opt-in: Step 4d asks whether the user is the Claude org admin
+running the pilot, and skips it for everyone else, so other teammates never see suggestion
+notes or `review-deny`. Remove it before sharing the skill org-wide (the reference file lists
+exactly what to delete).
 
 ## Files
 
