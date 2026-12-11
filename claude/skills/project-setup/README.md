@@ -20,6 +20,10 @@ and which skill to load for each external system.
   - project memory in the project folder rather than under the Claude config dir
   - the project's shared Google Drive folder, if there is one, recorded with an "ask before
     reading" rule (these folders are often large and messy, so setup never opens it)
+- **Branches and deploys:** fetches remote refs first (they can be weeks stale), reads
+  child context files from the branch that holds current code, and reads deploy rules from
+  GitHub Actions, GitLab, Azure DevOps, Bitbucket, Jenkins or CircleCI pipelines, including
+  DB migration steps and missing job timeouts.
 - **Later runs (maintenance mode):** detected via `.claude/project-setup.md`. Re-checks every
   fact, finds drift, counts skill use from session transcripts, and proposes trims, merges,
   archive moves and fixes.

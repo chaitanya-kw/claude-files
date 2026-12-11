@@ -33,6 +33,7 @@ Work is tracked on <tracker>. For <triage/issue rules>, use the `<skill>` skill.
 - **<repo>: `<branch>` is the most current branch.** `<branch>` auto-deploys to **<env>** (`<workflow file>`). <How: e.g. SSH + `git pull`.>
   - `<other branch>` auto-deploys to <env>. It is <ahead of / behind / diverged from> `<branch>`. <When to fall back to it.>
   - When it matters which branch is authoritative, verify with `git log <branch> -- <path>`.
+  - <If local checkouts lag the current branch:> Run `git -C <repo> fetch` and read `origin/<branch>` (`git log`, `git show origin/<branch>:<path>`), not the working tree.
 - **<repo-b>: code lives on `<branch>`.** <Its default branch is near-empty / nothing deploys from it.>
 
 Key locations: <2–5 paths with what lives there>. Use `ls` for inventories.

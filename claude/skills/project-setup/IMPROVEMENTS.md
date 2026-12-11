@@ -28,3 +28,21 @@ proposed again. Format: references/templates.md section 11.
 - Observation: client projects usually have a shared Drive folder, and the skill never asked for it, so sessions didn't know where client files live. Such folders can be large and messy, so reading them must be opt-in.
 - Proposed edit: SKILL.md 0e, question 6 (URL or skip; record in the workspace map and run log; ask before reading). templates.md section 1 workspace map line and section 10 run-log header.
 - Status: accepted (requested by the user)
+
+### 2026-12-11: Remote-tracking refs can be weeks stale; Phase 3 trusted them
+- Shape: workspace (two child repos), Next.js + .NET, setup
+- Observation: Phase 3's probes read `origin/<branch>` without fetching. Locally FE `main` and `development` looked identical; after `git fetch` development was 18 commits ahead, two branches were new and many were deleted. The branch facts would have been wrong.
+- Proposed edit: SKILL.md ground rules: allow `git fetch --prune` (updates remote-tracking refs only; never pull/merge/checkout). Phase 3: "Fetch first, or compare with `git ls-remote` if fetching isn't allowed."
+- Status: accepted
+
+### 2026-12-11: Child CLAUDE.md may be current only on a branch that isn't checked out
+- Shape: workspace, setup
+- Observation: the child repos were checked out on `main`, but their CLAUDE.md files are maintained on `development` (where the code is). Reading the working-tree copies gave stale roles, test paths and features.
+- Proposed edit: SKILL.md 0b/Phase 2: once Phase 3 names the current branch, read child context files with `git show origin/<branch>:CLAUDE.md` and note any working-tree/branch mismatch. Template 1: a line telling sessions to read the current branch, not the working tree, when the checkout lags.
+- Status: accepted
+
+### 2026-12-11: CI detection misses Azure DevOps (and other non-GitHub pipelines)
+- Shape: workspace, Azure DevOps, setup
+- Observation: Phase 1/3 glob only `.github/workflows/` and `.gitlab-ci.yml`. The deploy facts here were in `azure-pipelines.yml` (branch conditions per stage, Dev DB migrations on push). The timeout check also names only GitHub's `timeout-minutes`.
+- Proposed edit: Phase 1 CI glob: add `azure-pipelines.yml`, `bitbucket-pipelines.yml`, `Jenkinsfile`, `.circleci/`. Phase 3: read stage `condition:` lines for branch→env mapping and look for migration steps. Phase 6: timeout keys per system (`timeout-minutes`, `timeoutInMinutes`, `timeout:`).
+- Status: accepted

@@ -30,8 +30,9 @@ apply any `accepted` entries not yet in this file: lessons from earlier runs.
 
 ## Ground rules
 
-- Read-only until Phase 9. Bash is for probes only: `ls`, `find`, `git log/branch/remote/rev-list`,
-  `grep`, `wc`. Never run the project, install dependencies, run tests, commit or push.
+- Read-only until Phase 9. Bash is for probes only: `ls`, `find`, `git log/branch/remote/rev-list/show`,
+  `git fetch --prune` (updates remote-tracking refs only), `grep`, `wc`. Never pull, merge,
+  check out, run the project, install dependencies, run tests, commit or push.
 - Never print, cat or read secret material: `.env*` values, key files, `.secrets/`, `*.pem`,
   files named `*.pii.*`. Check existence with `ls`/`test -e`, and variable *names* with
   `grep -o '^[A-Z_]*='`.
@@ -142,7 +143,8 @@ Then continue at Phase 8 with this list as the plan.
 Setup mode only. Glob for: package manifests (`package.json`, `pyproject.toml`, `composer.json`, `go.mod`,
 `Cargo.toml`, `*.csproj`), lockfiles, `Dockerfile`, `docker-compose.*`, `.env.example`,
 config files, `docs/` `specs/` `adr/` `decisions/`, README, tests (`tests/`, `__tests__/`,
-`spec/`, `e2e/`), CI (`.github/workflows/`, `.gitlab-ci.yml`), linter configs, planning docs
+`spec/`, `e2e/`), CI (`.github/workflows/`, `.gitlab-ci.yml`, `azure-pipelines.yml`,
+`bitbucket-pipelines.yml`, `Jenkinsfile`, `.circleci/`), linter configs, planning docs
 (`SCOPE.md`, `ARCHITECTURE.md`, `BUILD-STATUS.md`, `IMPLEMENTATION_PLAN.md`, `DATA_MODEL.md`,
 `API_CONTRACTS.md`), WSDL/OpenAPI/GraphQL/proto files, `scripts/`, `bin/`.
 
@@ -160,24 +162,24 @@ CLAUDE.md plus a 2–3 line summary for the root file.
 ## Phase 2: Targeted reads (within the cap)
 
 In order: manifests, `.env.example` (names only), primary config, README, existing context
-files, entry points. Don't read source speculatively.
+files, entry points. Don't read source speculatively. If the checkout isn't on the current
+branch (Phase 3), read context files with `git show origin/<b>:CLAUDE.md`; the working tree may be stale.
 
 ## Phase 3: Branches, deploys and boundaries
 
 This is the part sessions most often get wrong, so be exact.
 
-- `git branch -a`; for each long-lived branch (`main`, `master`, `staging`, `develop`,
-  `production`, `live`): `git log -1 --format='%cs %s' origin/<b>` and file count
-  (`git ls-tree -r --name-only origin/<b> | wc -l`).
-- Between the main pair: `git rev-list --left-right --count origin/main...origin/staging`.
-  Ahead, behind or diverged? A near-empty default branch with code on another is a fact
-  worth a bold line.
+- `git fetch --prune` first (refs can be weeks stale; else compare with `git ls-remote`). Per
+  long-lived branch (`main`, `master`, `staging`, `develop`, `production`, `live`):
+  `git log -1 --format='%cs %s' origin/<b>` and `git ls-tree -r --name-only origin/<b> | wc -l`.
+- Main pair: `git rev-list --left-right --count origin/main...origin/staging`: ahead, behind or
+  diverged? A near-empty default branch with code on another is worth a bold line.
 - Decide which branch holds current code and how to verify it (`git log <branch> -- <path>`).
-- CI: for each workflow, its trigger branches and what it does (deploy target, how: ssh +
-  `git pull`, rsync, platform deploy). Record "branch X auto-deploys to Y".
-- Flag every workflow job without `timeout-minutes` (Phase 6).
-- Boundaries: vendored or third-party code committed in the repo (no package manager, upstream
-  plugin or library headers), generated code, build output. These become read-only rules.
+- CI: per workflow, trigger branches and what it does (deploy target; ssh + `git pull`, rsync,
+  platform). Multi-stage pipelines: read each stage's `condition:`/`rules:`. Record "branch X
+  auto-deploys to Y"; a push that runs DB migrations is a bold line.
+- Flag jobs without a timeout (Phase 6): `timeout-minutes` (GitHub), `timeoutInMinutes` (Azure), `timeout:` (GitLab).
+- Boundaries: vendored or third-party code, generated code, build output: read-only rules.
 - Hosting and environments, from CI, config and README.
 
 ## Phase 4: Domain and integrations
@@ -241,7 +243,7 @@ Flag only real discrepancies, as `[file or area]: expected X, found Y`:
 - dependencies vs imports; env vars used but missing from `.env.example`;
 - scripts pointing at missing files or tools; dead config for absent tools;
 - context files claiming tech that isn't in the manifests, or rules contradicting the code;
-- CI jobs without `timeout-minutes`; docs naming a branch as current that isn't.
+- CI jobs without a timeout; docs naming a branch as current that isn't.
 
 ## Phase 7: Audit Config
 
