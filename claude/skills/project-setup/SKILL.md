@@ -89,8 +89,8 @@ audit) and the project isn't wired up for them, mention it in one line and offer
 5. Who works in this setup? Just me (default) / a semi-technical teammate, often on Windows /
    a shared workspace repo for teammates. Either of the last two → **team target**: read
    [references/team-target.md](references/team-target.md) now; its rules replace the defaults it names.
-6. Shared Google Drive folder for the project? (URL, or skip.) Record it in the workspace map
-   and run log as "ask before reading": often large and messy. Don't open it during setup.
+6. Shared Google Drive folder (URL or skip)? Ask in plain text, not as options. Record it in the
+   workspace map and run log as "ask before reading" (often large, messy); don't open it now.
 Ask only the questions that apply; over 4, use a second call.
 
 ## Maintenance mode (re-runs)
@@ -243,9 +243,8 @@ Flag only real discrepancies, as `[file or area]: expected X, found Y`:
 
 ## Phase 7: Audit Config
 
-Resolve without new reads. A small machine-readable block that audit, review or CI-helper
-skills can parse instead of re-probing the project. Keep the key names stable once other
-skills rely on them; drop the section if nothing will read it:
+Resolve without new reads: a machine-readable block audit/review/CI skills parse instead of
+re-probing. Keep key names stable; drop the section if nothing will read it:
 - `package_manager`: from lockfiles.
 - `test_runner`: from scripts and test configs, or "none configured".
 - `lint_cmd`: from linter config and scripts. If none, say "none configured" and name the
@@ -273,8 +272,9 @@ Read [references/templates.md](references/templates.md) and fill the templates.
   allow-lists in `.claude/settings.local.json`. At a non-git workspace root, use
   `settings.local.json`. Merge into existing files; never drop existing rules.
 - **Skills**: `.claude/skills/<name>/SKILL.md`, under ~80 lines, pointing to files rather
-  than copying them. A skill that starts a costly or outward-facing run gets
-  `disable-model-invocation: true`.
+  than copying them. Costly or outward-facing runs get `disable-model-invocation: true`.
+  Workspace: skills using workspace-only paths go in the root `.claude/skills/` (root CLAUDE.md
+  says to start sessions at the root); skills the whole team needs go in the child repo.
 - **Team target**: apply team-target.md §2–§8; it replaces the Secrets bullet below.
 - **Secrets**: create `.secrets/` and `.envrc` with placeholder paths only. Never write a key
   value. Ensure `.gitignore` covers `.secrets/`, `.envrc` if it holds anything personal,
@@ -340,15 +340,13 @@ Two reviews: first of the setup this run produced, then of this skill.
 
 **11b. Review this skill.** What did this run need that the skill didn't say, what was wrong
 or wasted reads/questions, and which 11a defects trace back to a skill instruction or template?
-Write each finding to `IMPROVEMENTS.md` next to this SKILL.md (template 11; no client names or
-personal data), status `proposed`. Skip it if nothing came up. Don't write filler.
-
-Show the user the new entries and ask whether to apply them now. If yes, edit SKILL.md or
+Log each in `IMPROVEMENTS.md` next to this file (template 11; no client names or personal data)
+as `proposed`; skip if nothing came up. Ask whether to apply them now. If yes, edit SKILL.md or
 `references/templates.md` (ground rules intact; SKILL.md under ~350 lines, merge or cut before
 adding) and mark them `accepted`. Declined: `rejected` plus a reason, so they aren't re-proposed.
 
-**Shared copy.** After every change to this skill (11b or any other edit), sync it to
-`claude/skills/project-setup/` in `chaitanya-kw/claude-files` (local clone `~/repos/chaits-claude-files`):
-fetch and fast-forward `main` first, copy the changed files, update the skill's README (and the
-repo README's skills table if the description changed) to match, review `git diff` (only this
-change; no client names), then commit and push straight to `main`.
+**Shared copy.** After every change to this skill, sync it to `claude/skills/project-setup/` in
+`chaitanya-kw/claude-files` (local clone `~/repos/chaits-claude-files`): fetch and fast-forward
+`main`, copy the changed files, update the skill's README (and the repo README's skills table if
+the description changed), review `git diff` (only this change; no client names), then commit
+and push straight to `main`.

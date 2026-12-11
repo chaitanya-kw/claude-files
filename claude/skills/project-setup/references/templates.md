@@ -13,6 +13,7 @@ With no child repos, drop Stack, Dev commands, Architecture and Audit Config. If
 ## Project
 
 <One short paragraph: the product or client, what each repo is for, who runs it.>
+<If the root holds project skills:> Start sessions here, at the workspace root, so the project skills load.
 - **<repo-a>**: <one line>.
 - **<repo-b>**: <one line>.
 - **<folder>**: <e.g. generated reports only, no code>.
@@ -90,6 +91,10 @@ When a task needs data or an action from another system, suggest a CLI or SDK th
 ```
 
 ## 2. Repo CLAUDE.md (single-LLM)
+
+Team repo inside a workspace: omit the `memory/` line and the Tools section's `TOOLS.md`
+pointer, and name no other workspace-only path; teammates don't have them. Keep those in the
+workspace root file.
 
 ```markdown
 # CLAUDE.md

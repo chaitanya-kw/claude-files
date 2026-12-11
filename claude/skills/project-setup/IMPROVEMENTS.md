@@ -46,3 +46,21 @@ proposed again. Format: references/templates.md section 11.
 - Observation: Phase 1/3 glob only `.github/workflows/` and `.gitlab-ci.yml`. The deploy facts here were in `azure-pipelines.yml` (branch conditions per stage, Dev DB migrations on push). The timeout check also names only GitHub's `timeout-minutes`.
 - Proposed edit: Phase 1 CI glob: add `azure-pipelines.yml`, `bitbucket-pipelines.yml`, `Jenkinsfile`, `.circleci/`. Phase 3: read stage `condition:` lines for branch→env mapping and look for migration steps. Phase 6: timeout keys per system (`timeout-minutes`, `timeoutInMinutes`, `timeout:`).
 - Status: accepted
+
+### 2026-12-11: Workspace-level project skills don't load from a child-repo session
+- Shape: workspace (one child team repo), docs/skills kit, setup
+- Observation: the skill doesn't say where workflow skills go in a workspace. Put at the root, they are not loaded when a session starts inside the child repo; put in the child, they are committed to a team repo. Had to decide ad hoc and add a "start sessions at the root" line.
+- Proposed edit: SKILL.md Phase 9 Skills bullet: "Workspace: skills that use workspace-only paths go in the root `.claude/skills/`, and the root CLAUDE.md says to start sessions at the root. Skills the whole team needs go in the child repo." templates.md section 1 Project: optional "Start sessions here" line.
+- Status: accepted
+
+### 2026-12-11: A team child repo's CLAUDE.md must not point at workspace-only files
+- Shape: workspace, child team repo, setup
+- Observation: template 2 always includes the `memory/` pointer and the Tools section pointing at `TOOLS.md`. In a shared child repo those paths exist only in the owner's workspace, so teammates get dead pointers. They were left out by hand.
+- Proposed edit: templates.md section 2: "Team repo: omit the memory line and point the Tools section at nothing outside the repo; keep both in the workspace root file."
+- Status: accepted
+
+### 2026-12-11: The Drive question can't be asked as AskUserQuestion
+- Shape: workspace, setup
+- Observation: 0e question 6 has one real option (skip) plus a free-text URL, and AskUserQuestion rejects single-option questions, so the call failed and the question had to be dropped.
+- Proposed edit: SKILL.md 0e question 6: "Ask in plain text alongside the AskUserQuestion call (or in the Phase 4 summary), not as an option list."
+- Status: accepted
