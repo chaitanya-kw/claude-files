@@ -6,11 +6,13 @@ pilot user's global CLAUDE.md.
 
 Purpose: the pilot user is an admin of the Claude org. While they work normally, their Claude
 notes where a permission rule would have helped, so the admin can build the org's managed
-settings from real use rather than guesses.
+settings from real use rather than guesses. It's opt-in: Step 4d asks whether the user is
+the pilot admin, and everyone else never gets this block.
 
 ## Block for the global CLAUDE.md
 
-Insert between its own markers, after the team-onboard block.
+Insert between its own markers, after the team-onboard block. Replace `<config>` with the
+resolved path (for example `~/.claude`) when writing it.
 
 ```markdown
 <!-- team-onboard:pilot-deny:start (pilot only; remove before org rollout) -->
