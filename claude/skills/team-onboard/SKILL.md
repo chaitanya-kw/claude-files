@@ -146,7 +146,9 @@ projects." If they already keep a folder like this, offer to use it (or rename i
    `"autoMemoryDirectory": "~/projects/general-tasks/memory"`.
 3. Install `pii-export` into `scripts/` for redacting files people send. Use the same `gh`
    download, check and version logging as project-setup (its `references/team-target.md` §4,
-   steps 1–3). It needs no config here: only `redact` is used.
+   steps 1–3), run from `~/projects/general-tasks`. Its "bundled copy" fallback (step 2) means
+   project-setup's copy, `<config>/skills/project-setup/tools/pii-export/pii-export.mjs`;
+   this skill has none. It needs no config here: only `redact` is used.
 4. Seed `TOOLS.md` with the tools installed in Steps 1–3 (gh, gcloud/bq, pii-export), each with
    its verdict. This becomes their library of tools that aren't tied to one project.
 
