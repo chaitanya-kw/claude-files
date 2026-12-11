@@ -3,7 +3,7 @@
 ## 1. Global CLAUDE.md block (`<config>/CLAUDE.md`)
 
 Insert once, between the markers; on re-runs replace only what's between them. Drop the
-Google Cloud section if Step 3 didn't run.
+Google Cloud section if Step 3 didn't run, and its BigQuery line if Step 3.2b didn't run.
 
 ```markdown
 <!-- team-onboard:start (written by /team-onboard; re-run it to change this block) -->
@@ -35,6 +35,12 @@ Google Cloud section if Step 3 didn't run.
 - If a gcloud or bq command fails with a reauthentication, `invalid_grant` or "login
   required" error, stop, tell me my Google login has expired, and offer to run
   `gcloud auth login --update-adc`.
+- BigQuery: `.bigqueryrc` caps each `bq query` at a set amount of data read. Never remove
+  that cap, raise it, or pass a higher `--maximum_bytes_billed` or another `--bigqueryrc` on
+  a command. Before querying a table you haven't queried before, run the query with
+  `--dry_run` and tell me how much data it would read. If a query hits the cap, tell me in
+  plain words and suggest a narrower one (fewer columns, a date filter, a smaller table or
+  view); don't work around it.
 <!-- team-onboard:end -->
 ```
 
@@ -68,7 +74,9 @@ credentials and, later, org managed settings.
       "Bash(gh issue edit *)",
       "Bash(gh issue comment *)",
       "Bash(gh project item-edit *)",
-      "Bash(ssh *)"
+      "Bash(ssh *)",
+      "Bash(bq *--maximum_bytes_billed*)",
+      "Bash(bq *--bigqueryrc*)"
     ],
     "deny": [
       "Read(**/.env)",
@@ -134,7 +142,7 @@ Earlier Claude use: <Code tab folders, claude.ai Projects, …>.
 
 - [ ] 1 Tools: <installed / waiting on IT for X>
 - [ ] 2 GitHub: <login, orgs visible>
-- [ ] 3 Google Cloud: <default project, hook installed> (or n/a)
+- [ ] 3 Google Cloud: <default project, hook installed, BigQuery cap <GB> (project quota: set / unknown) or no BigQuery> (or n/a)
 - [ ] 4 Global defaults (pilot deny block: <yes/no>); general-tasks folder (pii-export <version>)
 - [ ] 5 <project>: folder, repos, credentials <received / waiting on …>, intake, /project-setup <done / to do>
 - [ ] 6 Leftovers: archived to <path>; can be deleted after <date>

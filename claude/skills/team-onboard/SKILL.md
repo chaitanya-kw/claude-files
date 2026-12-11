@@ -116,6 +116,28 @@ one-click fix instead of a failed task.
    Claude, ask them to run the same command in a terminal (Git Bash on Windows) once.
 2. Ask which Google Cloud project they mostly use and set it: `gcloud config set project <id>`.
    Check with `bq ls --max_results=3` if they use BigQuery.
+2b. **BigQuery spending cap (only if they use BigQuery).** BigQuery charges by how much data a
+   query reads, so one broad query on a big table can cost real money. Explain that in one
+   sentence, then cap each `bq query` at 10 GB read (`10737418240` bytes; the team lead may
+   give a different figure) in `.bigqueryrc`, the file the `bq` tool reads its defaults
+   from. Its location: `$USERPROFILE/.bigqueryrc` on Windows (Git Bash's `$HOME` can differ
+   from where `bq` looks), `~/.bigqueryrc` on macOS.
+   - No file yet: create it with
+     ```ini
+     [query]
+     --maximum_bytes_billed=10737418240
+     ```
+   - File exists: back it up first, then add the line under its `[query]` section (add the
+     section at the end if missing). If it already sets `--maximum_bytes_billed`, keep the
+     lower of the two and tell the user.
+   - Check that `bq` actually applies it: run `bq query --use_legacy_sql=false "SELECT 1"`,
+     then `bq show --format=prettyjson -j <job id from that run>` and confirm
+     `configuration.query.maximumBytesBilled` equals the cap. If it's missing, `bq` isn't
+     reading the file: find where it looks (`bq --help` lists `--bigqueryrc` and its default)
+     and fix the location before moving on.
+   The cap covers `bq query` only, not the BigQuery web console or scripts that use the
+   Python libraries; the hard limit is a per-user daily query quota an admin sets on the
+   Google Cloud project. Note the cap in the log, and whether that quota is known to be set.
 3. Install the expiry check: copy `scripts/gcloud-auth-check.sh` (next to this file) to
    `<config>/hooks/gcloud-auth-check.sh` and add the SessionStart hook from templates.md to
    `<config>/settings.json` (back it up first, merge, never drop existing hooks).
@@ -124,7 +146,8 @@ one-click fix instead of a failed task.
 ## Step 4: Global defaults
 
 a. **Global CLAUDE.md** (`<config>/CLAUDE.md`): add the team-onboard block from templates.md
-   between its markers, filled in (projects folder, gcloud line only if Step 3 ran). If the
+   between its markers, filled in (projects folder, gcloud line only if Step 3 ran, BigQuery
+   line only if Step 3.2b ran). If the
    file has earlier content, keep it, but flag lines that conflict with the block and ask.
 b. **User settings** (`<config>/settings.json`): merge the baseline permissions from
    templates.md. Keep existing rules; if an existing allow rule is broader than the baseline
@@ -186,7 +209,8 @@ Session history (`<config>/projects/*/*.jsonl`) stays; other skills use it.
 Run each check and tell the user the result as a short list in plain words:
 - tools: versions from tools.md checks;
 - GitHub: signed in as `<login>`, sees orgs `<…>`;
-- Google Cloud: signed in, default project `<id>`, expiry check installed;
+- Google Cloud: signed in, default project `<id>`, expiry check installed, BigQuery cap
+  `<GB>` per query (if they use BigQuery);
 - per project: folder, repos cloned, credentials received or waiting, `/project-setup`
   done (`.claude/project-setup.md` exists) or still to do;
 - general-tasks folder: created, `pii-export` version, tools listed in `TOOLS.md`;
