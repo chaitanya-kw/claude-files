@@ -112,6 +112,7 @@ credentials and, later, org managed settings.
     "ask": [
       "Bash(git commit *)",
       "Bash(git push *)",
+      "Bash(gh pr create *)",
       "Bash(gh issue create *)",
       "Bash(gh issue edit *)",
       "Bash(gh issue comment *)",
@@ -137,6 +138,10 @@ credentials and, later, org managed settings.
       "Bash(gh pr merge *)",
       "Bash(gh repo delete *)",
       "Bash(gh workflow run *)",
+      "Bash(git push * main)",
+      "Bash(git push * master)",
+      "Bash(git push *:main)",
+      "Bash(git push *:master)",
       "Bash(git push --force *)",
       "Bash(git push -f *)",
       "Bash(git reset --hard *)"

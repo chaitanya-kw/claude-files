@@ -24,6 +24,8 @@ explains each step in plain words and asks before every install, sign-in, move o
    anything a client will read) and baseline permission rules in user settings. The written
    rules depend on the user's role: a **PM** never pushes code; a **builder** may commit, push
    their own branches and open pull requests, but never pushes to `main`, merges or deploys.
+   Permission rules back this up: pushes that name `main` or `master` are blocked, and opening
+   a pull request asks first.
    Formatting, language and file types stay the user's own choice. This step also installs
    small safety skills: `client-check` for everyone, and `add-workflow` (GitHub Actions with
    time limits) for builders.
