@@ -20,8 +20,13 @@ explains each step in plain words and asks before every install, sign-in, move o
    offers a one-click re-login instead of failing halfway through a task. BigQuery users also
    get a 10 GB per-query cap in `.bigqueryrc`, checked against a real query job.
 4. **Global defaults**: a marked block in the user's global CLAUDE.md (plain-language
-   explanations, read-only by default, no PII in chat, `.pii.` export files) and baseline
-   permission rules in user settings.
+   explanations, read-only by default, no PII in chat, `.pii.` export files, care with
+   anything a client will read) and baseline permission rules in user settings. The written
+   rules depend on the user's role: a **PM** never pushes code; a **builder** may commit, push
+   their own branches and open pull requests, but never pushes to `main`, merges or deploys.
+   Formatting, language and file types stay the user's own choice. This step also installs
+   small safety skills: `client-check` for everyone, and `add-workflow` (GitHub Actions with
+   time limits) for builders.
 5. **General-tasks folder**: `~/projects/general-tasks`, for one-off and everyday work that
    isn't about one project, with its own CLAUDE.md, an inbox, archive, memory, `pii-export`
    for redacting files people send, and `TOOLS.md`, the user's library of tools that aren't
@@ -54,6 +59,7 @@ exactly what to delete).
 - `references/tools.md`: install and check commands per OS, Windows gotchas.
 - `references/intake.md`: finding, sorting, archiving earlier Claude context.
 - `references/templates.md`: global CLAUDE.md block, settings baseline, hook entry, log.
+- `references/user-skills/`: the safety skills Step 4e copies into the user's skills folder.
 - `references/pilot-deny-rules.md`: pilot only.
 - `scripts/gcloud-auth-check.sh`: the SessionStart hook.
 

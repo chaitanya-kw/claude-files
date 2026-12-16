@@ -5,12 +5,18 @@
 Insert once, between the markers; on re-runs replace only what's between them. Drop the
 Google Cloud section if Step 3 didn't run, and its BigQuery line if Step 3.2b didn't run.
 
+Lines starting `<PM>` or `<Builder>` are for that role only: keep the ones that match the role in
+the log without the tag, and drop the others. The "Building" section is for builders only.
+
 ```markdown
 <!-- team-onboard:start (written by /team-onboard; re-run it to change this block) -->
 ## Working with me
 
-- I'm a project manager, not a developer. Explain in plain words. Before running a command
+- <PM> I'm a project manager, not a developer. Explain in plain words. Before running a command
   that changes anything, say in one sentence what it does.
+- <Builder> I build sites and apps with your help, but I'm not an experienced developer.
+  Explain in plain words. Before running a command that changes anything, say in one sentence
+  what it does.
 - Prefer reading and reporting over changing. Before any write to GitHub (issue, comment,
   label, board status), show me the text and wait for my OK.
 - My projects live in `~/projects/<name>`, one folder per project. One-off and everyday tasks
@@ -22,13 +28,49 @@ Google Cloud section if Step 3 didn't run, and its BigQuery line if Step 3.2b di
 
 - Never open, print or copy credential files: anything under `~/.config/` that holds keys,
   `.env` files, `.pem` and key files, `~/.ssh/`.
-- Databases are read-only for me. Never write to a production system, push code, merge pull
+- <PM> Databases are read-only for me. Never write to a production system, push code, merge pull
   requests or start deployments, even if I ask; tell me who to ask instead.
+- <Builder> Shared and live databases are read-only for me; a practice database on my own
+  computer is fine to change. Never write to a production system, push to `main`, `master` or
+  any branch that deploys, merge pull requests or start deployments, even if I ask; tell me
+  who to ask instead. You may commit, push my own branches and open pull requests, after
+  showing me what goes in.
 - Never show customer personal data (names, emails, phone numbers, addresses, ID numbers) in
   chat. Queries that return personal data go through the project's export tool: it writes a
   `.pii.` file for me to open and a redacted copy you work from.
 - To share a `.pii.` file with a client, give me its path; I upload it to the client's
   restricted Drive folder myself. Never email it or attach it anywhere.
+- Stay in the folder this session was opened in. Ask for my approval before looking at repos
+  or files outside it, and only do it after I say yes.
+- Never save files directly in my home folder, or in a OneDrive folder.
+- Never publish, share or send anything outside this computer (a web page, a shared link, an
+  email, a message) without showing it to me and getting my OK.
+- Before deleting or overwriting something I made, tell me what it is and whether it can be
+  recovered, and wait for my OK.
+- Before installing a tool, package, extension or connector, tell me who makes it and what it
+  can access, and wait for my OK.
+- Before starting anything that can cost money (a cloud service, a paid API, a scheduled job),
+  tell me the likely cost and wait for my OK.
+
+## Anything a client will read
+
+- It must make sense on its own: no mention of internal notes, file names, chat threads or
+  other clients.
+- In replies to complaints or billing disputes, keep to facts: timeline, hours, evidence. Leave
+  out admissions of fault, apologies and offers of credit unless I say the account manager has
+  agreed them. Tell me about weak points on our side separately.
+- Don't add deadlines, prices or promises I haven't given you. Mark facts you couldn't confirm.
+
+## Building
+
+- Work on a branch and open a pull request for a developer to review.
+- Before each commit, check that it holds no passwords, keys, `.env` files or customer data,
+  and tell me which files are going in.
+- Keep secrets in an ignored `.env` file, with only the names in `.env.example`. Use made-up
+  data for tests and examples, never real customers.
+- Every GitHub Actions job must set `timeout-minutes`, a little above its normal run time.
+  Steps that can hang (installs, network calls, `git pull`, `git push`) get their own. If a
+  workflow you touch has a job without one, add it or tell me.
 
 ## Google Cloud
 
@@ -135,6 +177,7 @@ Use the resolved absolute path of `<config>`. Keep any existing SessionStart hoo
 # team-onboard log
 
 Platform: <Windows (Git Bash) | macOS>. Started: <YYYY-MM-DD>.
+Role: <PM | builder>.
 Projects: <name (org)>, <…>. Uses: <GitHub, Google Cloud, databases, …>.
 Earlier Claude use: <Code tab folders, claude.ai Projects, …>.
 
@@ -143,7 +186,7 @@ Earlier Claude use: <Code tab folders, claude.ai Projects, …>.
 - [ ] 1 Tools: <installed / waiting on IT for X>
 - [ ] 2 GitHub: <login, orgs visible>
 - [ ] 3 Google Cloud: <default project, hook installed, BigQuery cap <GB> (project quota: set / unknown) or no BigQuery> (or n/a)
-- [ ] 4 Global defaults (pilot deny block: <yes/no>); general-tasks folder (pii-export <version>)
+- [ ] 4 Global defaults for <role> (pilot deny block: <yes/no>); safety skills <names>; general-tasks folder (pii-export <version>)
 - [ ] 5 <project>: folder, repos, credentials <received / waiting on …>, intake, /project-setup <done / to do>
 - [ ] 6 Leftovers: archived to <path>; can be deleted after <date>
 - [ ] 7 Checked and wrapped up

@@ -1,6 +1,6 @@
 ---
 name: team-onboard
-description: Onboard a semi-technical team member (usually a PM on Windows, sometimes macOS) to Claude Code. Installs and signs in the tools (git, gh, Node, Python, gcloud), sets up a gcloud login-expiry check, writes safe global defaults, creates a general-tasks folder for one-off work and one workspace folder per project with its repos cloned, brings in useful context from earlier Claude use (old project folders, memory, claude.ai Project instructions) and clears out the rest, then hands each project to /project-setup. Resumable; re-run it to continue or to add a project. Also `/team-onboard review-deny` (pilot admin only, opt-in) to review deny-rule suggestions collected while working.
+description: Onboard a semi-technical team member (usually a PM on Windows, sometimes macOS) to Claude Code. Installs and signs in the tools (git, gh, Node, Python, gcloud), sets up a gcloud login-expiry check, writes safe global defaults and installs safety skills to match their role (project manager or builder), creates a general-tasks folder for one-off work and one workspace folder per project with its repos cloned, brings in useful context from earlier Claude use (old project folders, memory, claude.ai Project instructions) and clears out the rest, then hands each project to /project-setup. Resumable; re-run it to continue or to add a project. Also `/team-onboard review-deny` (pilot admin only, opt-in) to review deny-rule suggestions collected while working.
 argument-hint: "[review-deny | add-project <name>]"
 allowed-tools: Read, Write, Edit, Glob, Grep, Bash, AskUserQuestion
 disable-model-invocation: true
@@ -17,6 +17,7 @@ Reference files (read each only when its step comes up):
 - [references/tools.md](references/tools.md): install and check commands per OS, Windows gotchas.
 - [references/intake.md](references/intake.md): finding, sorting and cleaning earlier Claude context.
 - [references/templates.md](references/templates.md): global CLAUDE.md block, user settings, log.
+- `references/user-skills/`: the safety skills Step 4e installs.
 - [references/pilot-deny-rules.md](references/pilot-deny-rules.md): **pilot only**, see Step 4d.
 
 ## Who you're working with
@@ -60,6 +61,9 @@ and git. So:
    are redirected into OneDrive (`ls "$USERPROFILE"` and look for `OneDrive*`).
 3. Quick tool inventory, no installs yet: the check commands in tools.md.
 4. Interview (one AskUserQuestion call, plus free text where needed):
+   - **Role:** do they build sites or apps themselves with Claude (**builder**), or manage
+     projects and read what's there (**PM**)? If they're not sure: PM. It decides the rules in
+     Step 4a and the skills in Step 4e.
    - Which projects (clients or products) do they work on? For each: the GitHub org, which
      repos matter, and whether a shared workspace repo already exists for it (the project
      lead will have told them; if unsure, say "not sure").
@@ -67,15 +71,16 @@ and git. So:
      databases, other CLIs a project lead mentioned.
    - Where they've used Claude so far: the Desktop app's Code tab (which folders?), claude.ai
      Projects (which?), Cowork, anything else.
-5. Create `<config>/team-onboard/log.md` from the template and record the answers (project
-   names and org names only).
+5. Create `<config>/team-onboard/log.md` from the template and record the answers (role,
+   project names and org names only).
 
 ### Step 0b: Already onboarded: bring the setup up to date
 
 When the log exists, every step from 1 to 7 is ticked and no argument was given, there's
 nothing to resume. Don't redo onboarding. Say in one sentence that onboarding is done, and
 offer to check their setup against the current version of this skill (they may have copied a
-newer version with changes to the steps). If they say yes, compare, don't assume:
+newer version with changes to the steps). If they say yes, compare, don't assume. If the log
+has no role, ask the role question from Step 0 first and log it.
 1. **Global CLAUDE.md block:** fill in the template (templates.md section 1) the way Step 4a
    would today, using what the log says they use, and compare it with what's between the
    `team-onboard` markers. If it differs, summarise the difference in plain words and ask
@@ -84,10 +89,11 @@ newer version with changes to the steps). If they say yes, compare, don't assume
    `<config>/settings.json` and ask before adding them. Never remove their existing rules.
 3. **Hooks and scripts:** compare the installed `gcloud-auth-check.sh` with the one next to
    this file; if they differ, ask and copy it over.
-4. **Steps that are new or changed since they onboarded** and apply to them (for example a
+4. **Safety skills:** run Step 4e; it only asks about skills that are missing or differ.
+5. **Steps that are new or changed since they onboarded** and apply to them (for example a
    step for a tool the log says they use, whose result Step 7 can't find): explain what the
    step does and why, and run just that step if they agree.
-5. Run the Step 7 checks again and add `- <YYYY-MM-DD> updated to the current skill: <what
+6. Run the Step 7 checks again and add `- <YYYY-MM-DD> updated to the current skill: <what
    changed, or "nothing to change">` under the log's last line.
 If nothing differs, say so and stop.
 
@@ -168,9 +174,13 @@ one-click fix instead of a failed task.
 ## Step 4: Global defaults
 
 a. **Global CLAUDE.md** (`<config>/CLAUDE.md`): add the team-onboard block from templates.md
-   between its markers, filled in (projects folder, gcloud line only if Step 3 ran, BigQuery
-   line only if Step 3.2b ran). If the
-   file has earlier content, keep it, but flag lines that conflict with the block and ask.
+   between its markers, filled in (the lines for their role, projects folder, gcloud
+   line only if Step 3 ran, BigQuery line only if Step 3.2b ran). If the file has earlier content, keep it, but flag lines that conflict with the block and ask.
+   Before writing it, sum up the precautions in three or four plain sentences.
+   The block holds precautions and how to work with them, nothing else. Formatting, language,
+   tone and file types are the user's own choice: don't suggest anyone else's. If they mention
+   a preference, write it under `## My preferences`, outside the markers, so re-runs never
+   touch it.
 b. **User settings** (`<config>/settings.json`): merge the baseline permissions from
    templates.md. Keep existing rules; if an existing allow rule is broader than the baseline
    deny (for example `Bash(*)` or bypass mode), flag it and recommend removing it.
@@ -186,6 +196,7 @@ d. **PILOT ONLY, opt-in: deny-rule suggestions.** This is for the Claude org adm
      own markers, with `<config>` replaced by the resolved path so normal sessions can find
      the file. Log `pilot deny block: yes`.
    Remove this step, Step 8 and that reference file before the skill is shared org-wide.
+e. **Safety skills**: see Step 4e below.
 
 ### Step 4c: General-tasks folder
 
@@ -204,6 +215,19 @@ projects." If they already keep a folder like this, offer to use it (or rename i
    this skill has none. It needs no config here: only `redact` is used.
 4. Seed `TOOLS.md` with the tools installed in Steps 1–3 (gh, gcloud/bq, pii-export), each with
    its verdict. This becomes their library of tools that aren't tied to one project.
+
+### Step 4e: Safety skills
+
+Small skills the user can type in any project. Each is one file in `references/user-skills/`:
+- everyone: `client-check` (checks a text before it goes to a client);
+- builders also: `add-workflow` (GitHub Actions with time limits and safe defaults).
+
+1. Say in one sentence what each one for their role does, and get one yes for the batch.
+2. Not installed yet: create `<config>/skills/<name>/` and copy `<name>.md` there as `SKILL.md`.
+3. Already there with the same content: leave it. Different: it may be their own or a changed
+   copy, so say what differs and ask before replacing it (back up first).
+4. Tell them the skills appear after they start a new session, and how to use each one, for
+   example `/client-check`. Log which were installed.
 
 ## Step 5: Projects
 
@@ -245,6 +269,8 @@ Run each check and tell the user the result as a short list in plain words:
   `<GB>` per query (if they use BigQuery);
 - per project: folder, repos cloned, credentials received or waiting, `/project-setup`
   done (`.claude/project-setup.md` exists) or still to do;
+- safety rules for their role are in the global CLAUDE.md, and the safety skills are installed
+  (`test -f <config>/skills/<name>/SKILL.md`);
 - general-tasks folder: created, `pii-export` version, tools listed in `TOOLS.md`;
 - cleanup: what was archived, and the date after which the archive can be deleted.
 
