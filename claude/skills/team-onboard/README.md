@@ -17,7 +17,8 @@ explains each step in plain words and asks before every install, sign-in, move o
    credentials, and a check that each project's org and repos are visible.
 3. **Google Cloud**: `gcloud auth login --update-adc` and a SessionStart hook
    (`scripts/gcloud-auth-check.sh`) that tells Claude when the daily login has expired, so it
-   offers a one-click re-login instead of failing halfway through a task.
+   offers a one-click re-login instead of failing halfway through a task. BigQuery users also
+   get a 10 GB per-query cap in `.bigqueryrc`, checked against a real query job.
 4. **Global defaults**: a marked block in the user's global CLAUDE.md (plain-language
    explanations, read-only by default, no PII in chat, `.pii.` export files) and baseline
    permission rules in user settings.
