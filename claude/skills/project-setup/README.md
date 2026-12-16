@@ -27,6 +27,8 @@ and which skill to load for each external system.
 - **Later runs (maintenance mode):** detected via `.claude/project-setup.md`. Re-checks every
   fact, finds drift, counts skill use from session transcripts, and proposes trims, merges,
   archive moves and fixes.
+- **Workspace scope:** every generated context file tells Claude to stay within the workspace
+  and get explicit approval before looking at repos or files outside it.
 - **Every run** ends with a self-review: a fresh-session test of the written `CLAUDE.md`,
   static checks, and lessons about the skill itself logged to `IMPROVEMENTS.md` for you to
   accept or reject. Over time the skill adapts to the way you work.

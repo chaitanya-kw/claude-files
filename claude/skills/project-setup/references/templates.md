@@ -77,6 +77,7 @@ When a task needs data or an action from another system, suggest a CLI or SDK th
 
 ## Out of scope
 
+- **Stay focused on repos in the workspace.** Ask for explicit approval to look at repos or files outside of the workspace. Only do it after the user gives approval.
 - **Never push to `<branches>` on any repo without explicit instruction.** <Why: live deploy, and to where.>
 - Don't modify vendored or third-party code. <Prefixes/paths that are custom and editable>; everything else is read-only unless the user says otherwise.
 
@@ -160,6 +161,7 @@ When a task needs data or an action from another system, suggest a CLI or SDK th
 
 ## Out of scope
 
+- **Stay focused on this repo and its workspace, if it has one.** Ask for explicit approval to look at repos or files outside of the workspace. Only do it after the user gives approval.
 - <Paths, branches and actions that need explicit instruction.>
 
 ## Audit Config

@@ -304,6 +304,8 @@ Read [references/templates.md](references/templates.md) and fill the templates.
 - Absolute dates. Plain words. Follow the formatting rules in the user's global CLAUDE.md.
 - Budgets: CLAUDE.md/AGENTS.md ≤150 lines excluding Audit Config (often under 90); multi-LLM
   CLAUDE.md ≤40 lines; skills ≤80; INDEX files hold gotchas and a topic list only.
+- Every CLAUDE.md (multi-LLM: AGENTS.md) keeps the templates' "Stay focused" rule in Out of scope: ask
+  before looking at repos or files outside the workspace. Maintenance: add it if missing.
 - Workspace root CLAUDE.md must include the working rule: "Check the matching folder before
   starting on a topic; move finished investigation folders to `archive/`."
 
