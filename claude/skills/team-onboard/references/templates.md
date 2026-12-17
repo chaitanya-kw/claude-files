@@ -32,9 +32,9 @@ the log without the tag, and drop the others. The "Building" section is for buil
   requests or start deployments, even if I ask; tell me who to ask instead.
 - <Builder> Shared and live databases are read-only for me; a practice database on my own
   computer is fine to change. Never write to a production system, push to `main`, `master` or
-  any branch that deploys, merge pull requests or start deployments, even if I ask; tell me
-  who to ask instead. You may commit, push my own branches and open pull requests, after
-  showing me what goes in.
+  a branch that deploys the live site, merge pull requests or start a live deployment, even if
+  I ask; tell me who to ask instead. You may commit, push other branches and open pull requests
+  in any repo I have access to, after showing me what goes in.
 - Never show customer personal data (names, emails, phone numbers, addresses, ID numbers) in
   chat. Queries that return personal data go through the project's export tool: it writes a
   `.pii.` file for me to open and a redacted copy you work from.
@@ -42,7 +42,11 @@ the log without the tag, and drop the others. The "Building" section is for buil
   restricted Drive folder myself. Never email it or attach it anywhere.
 - Stay in the folder this session was opened in. Ask for my approval before looking at repos
   or files outside it, and only do it after I say yes.
-- Never save files directly in my home folder, or in a OneDrive folder.
+- Never leave loose files (reports, notes, scripts, downloads, exports) at the top level of my
+  home folder, with any tool or command; they get lost there. Use the project folder, or
+  `~/projects/general-tasks`. Settings files a tool only reads from there (such as
+  `.bigqueryrc`) and tool folders such as `~/.config/` are fine: tell me first what it's for.
+- Never save files in a OneDrive folder.
 - Never publish, share or send anything outside this computer (a web page, a shared link, an
   email, a message) without showing it to me and getting my OK.
 - Before deleting or overwriting something I made, tell me what it is and whether it can be
@@ -63,7 +67,16 @@ the log without the tag, and drop the others. The "Building" section is for buil
 
 ## Building
 
-- Work on a branch and open a pull request for a developer to review.
+- Work on a branch and open a pull request for a developer to review. Strongly recommended:
+  one branch per task, named `builder/<my name>/<task>`, unless the repo has its own convention.
+- Before my first push to a repo, check that its main branch is protected:
+  `gh api repos/<org>/<repo>/branches/<main> --jq .protected` and
+  `gh api repos/<org>/<repo>/rules/branches/<main> --jq 'map(.type)'`. If the answers are `false`
+  and an empty list, or the check fails, tell me to ask the project lead before we push.
+- Before pushing to a shared branch such as `staging`, tell me what it sets off (it may update a
+  test site) and wait for my OK.
+- Force-push only to my own branch, with `--force-with-lease`, after telling me what it would
+  overwrite and getting my OK.
 - Before each commit, check that it holds no passwords, keys, `.env` files or customer data,
   and tell me which files are going in.
 - Keep secrets in an ignored `.env` file, with only the names in `.env.example`. Use made-up
@@ -168,6 +181,31 @@ Use the resolved absolute path of `<config>`. Keep any existing SessionStart hoo
             "shell": "bash",
             "command": "bash \"<config>/hooks/gcloud-auth-check.sh\"",
             "timeout": 60
+          }
+        ]
+      }
+    ]
+  }
+}
+```
+
+### Home folder guard (same file)
+
+Stops Claude's file tools creating loose files at the top level of the home folder. Dotfiles,
+subfolders and existing files are unaffected. Add next to SessionStart, keeping existing hooks.
+
+```json
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Write|Edit|NotebookEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "shell": "bash",
+            "command": "node \"<config>/hooks/home-folder-guard.mjs\"",
+            "timeout": 10
           }
         ]
       }

@@ -124,7 +124,7 @@ Rules for the CLAUDE.md and the database skill:
 
 ## 5. Settings
 
-- Project deny rules: the deploy branches (`Bash(git push origin <branch>*)` for each
+- Project deny rules (builders: no branch rules, see builder-target.md §2): the deploy branches (`Bash(git push origin <branch>*)` for each
   auto-deploy branch), tool output folders that hold personal data, and the credential folders
   from section 2. Generic secret and PII rules are already in the user baseline; repeat them
   only in a shared workspace repo, where you can't assume the baseline.

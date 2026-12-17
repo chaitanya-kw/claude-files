@@ -43,6 +43,12 @@ publish the workspace as a git repo that teammates clone. Details in
 `references/team-target.md`. Pairs with the `team-onboard` skill, which prepares the
 teammate's machine first.
 
+**Builder option** (same question): for people who build sites or apps with Claude but aren't
+developers. It uses the team target plus a "How we build here" section: a recommended branch
+name, what each push sets off, a branch protection check, checks to run before a pull request
+and areas to leave to a developer. It blocks no branch names. Details in
+`references/builder-target.md`.
+
 **pii-export** (`tools/pii-export/`): a small Node tool, no dependencies, that the team
 target installs in each workspace. Other setups are offered it when the project will receive
 client lists with personal data (its `redact` mode needs no database). It runs read-only queries, or takes CSVs from clients, and
@@ -63,6 +69,7 @@ no child repos (notes or admin folder), and greenfield (a brief or handover doc,
   maintenance steps M1–M4)
 - `references/templates.md`: templates for every file it writes
 - `references/team-target.md`: rules for the team target (Windows/macOS, semi-technical users)
+- `references/builder-target.md`: what changes for builders
 - `tools/pii-export/`: the PII-safe export tool (source of truth; workspaces get copies)
 - `IMPROVEMENTS.md`: the skill's self-improvement log. Starts empty; your runs add entries.
 

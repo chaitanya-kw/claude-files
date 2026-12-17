@@ -22,10 +22,13 @@ explains each step in plain words and asks before every install, sign-in, move o
 4. **Global defaults**: a marked block in the user's global CLAUDE.md (plain-language
    explanations, read-only by default, no PII in chat, `.pii.` export files, care with
    anything a client will read) and baseline permission rules in user settings. The written
-   rules depend on the user's role: a **PM** never pushes code; a **builder** may commit, push
-   their own branches and open pull requests, but never pushes to `main`, merges or deploys.
+   rules depend on the user's role, which is set once: a **PM** never pushes code; a **builder**
+   may commit, push branches and open pull requests in any repo they have access to, but never
+   pushes to `main`, merges or deploys to a live site. Builders are strongly advised to name
+   branches `builder/<name>/<task>`, and check that `main` is protected before their first push.
    Permission rules back this up: pushes that name `main` or `master` are blocked, and opening
-   a pull request asks first.
+   a pull request asks first. A small hook (`scripts/home-folder-guard.mjs`) stops Claude
+   leaving loose files in the home folder; settings files and subfolders still work.
    Formatting, language and file types stay the user's own choice. This step also installs
    small safety skills: `client-check` for everyone, and `add-workflow` (GitHub Actions with
    time limits) for builders.
@@ -64,6 +67,7 @@ exactly what to delete).
 - `references/user-skills/`: the safety skills Step 4e copies into the user's skills folder.
 - `references/pilot-deny-rules.md`: pilot only.
 - `scripts/gcloud-auth-check.sh`: the SessionStart hook.
+- `scripts/home-folder-guard.mjs`: the PreToolUse hook that keeps loose files out of the home folder.
 
 ## Requirements
 

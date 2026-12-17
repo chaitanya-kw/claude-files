@@ -80,15 +80,17 @@ When the log exists, every step from 1 to 7 is ticked and no argument was given,
 nothing to resume. Don't redo onboarding. Say in one sentence that onboarding is done, and
 offer to check their setup against the current version of this skill (they may have copied a
 newer version with changes to the steps). If they say yes, compare, don't assume. If the log
-has no role, ask the role question from Step 0 first and log it.
+has no role, ask the role question from Step 0 first and log it. A role that's already logged
+stays as it is: don't ask about it again or offer to switch it.
 1. **Global CLAUDE.md block:** fill in the template (templates.md section 1) the way Step 4a
    would today, using what the log says they use, and compare it with what's between the
    `team-onboard` markers. If it differs, summarise the difference in plain words and ask
    before replacing the block (back up first).
 2. **User settings:** list baseline rules from templates.md that are missing from
    `<config>/settings.json` and ask before adding them. Never remove their existing rules.
-3. **Hooks and scripts:** compare the installed `gcloud-auth-check.sh` with the one next to
-   this file; if they differ, ask and copy it over.
+3. **Hooks and scripts:** compare the installed `gcloud-auth-check.sh` (if they use Google Cloud)
+   and `home-folder-guard.mjs` with the ones in `scripts/`; if one is missing or differs, ask,
+   copy it over and make sure its hook is in `<config>/settings.json`.
 4. **Safety skills:** run Step 4e; it only asks about skills that are missing or differ.
 5. **Steps that are new or changed since they onboarded** and apply to them (for example a
    step for a tool the log says they use, whose result Step 7 can't find): explain what the
@@ -184,6 +186,11 @@ a. **Global CLAUDE.md** (`<config>/CLAUDE.md`): add the team-onboard block from 
 b. **User settings** (`<config>/settings.json`): merge the baseline permissions from
    templates.md. Keep existing rules; if an existing allow rule is broader than the baseline
    deny (for example `Bash(*)` or bypass mode), flag it and recommend removing it.
+   Then copy `scripts/home-folder-guard.mjs` to `<config>/hooks/` and add its PreToolUse hook
+   from templates.md section 3. Say in one sentence what it does: it stops Claude leaving loose
+   files in the home folder, where they get lost. Settings files and subfolders still work.
+   Test it: `echo '{"tool_input":{"file_path":"~/guard-test.md"}}' | node "<config>/hooks/home-folder-guard.mjs"`
+   prints a `deny`, and the same with `~/.guard-test` prints nothing.
 c. **General-tasks folder**: see Step 4c below.
 d. **PILOT ONLY, opt-in: deny-rule suggestions.** This is for the Claude org admin running
    the pilot, not for everyone. Ask once (AskUserQuestion): "Are you the Claude org admin
@@ -248,7 +255,8 @@ b. **Credentials.** For each system the project lead said needs a key (database,
 c. **Bring in earlier context** for this project: follow intake.md, "Per-project intake".
 d. **Hand over to project-setup.** Tell the user: "Open a new Code session in
    `~/projects/<name>` and type `/project-setup`." It writes the project's CLAUDE.md, skills,
-   database access and safety rules; when it asks who uses the workspace, they answer "team".
+   database access and safety rules; when it asks who uses the workspace, a PM answers "a semi-technical
+   teammate" and a builder answers "a builder".
    With a shared workspace repo, the setup already exists: they only need `/project-setup`
    if it reports problems. On a project they didn't build, project-setup writes an
    `ACCESS-REQUEST.md` listing what to ask the dev lead (credentials, branch and deploy
@@ -271,6 +279,7 @@ Run each check and tell the user the result as a short list in plain words:
   done (`.claude/project-setup.md` exists) or still to do;
 - safety rules for their role are in the global CLAUDE.md, and the safety skills are installed
   (`test -f <config>/skills/<name>/SKILL.md`);
+- home folder guard: `<config>/hooks/home-folder-guard.mjs` exists and its hook is in settings;
 - general-tasks folder: created, `pii-export` version, tools listed in `TOOLS.md`;
 - cleanup: what was archived, and the date after which the archive can be deleted.
 

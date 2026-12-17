@@ -86,9 +86,11 @@ audit) and the project isn't wired up for them, mention it in one line and offer
 3. Do you have a brief, SRS, PRD or handover doc to factor in? (path or skip)
 4. Repo mode only: shared with a team? Solo → `memory/` committed; team → excluded via
    `.git/info/exclude`. (Workspaces: committed unless the root is a shared repo.)
-5. Who works in this setup? Just me (default) / a semi-technical teammate, often on Windows /
-   a shared workspace repo for teammates. Either of the last two → **team target**: read
-   [references/team-target.md](references/team-target.md) now; its rules replace the defaults it names.
+5. Who works in this setup? Just me (default) / a semi-technical teammate, often on Windows / a
+   builder (builds with Claude, not a developer) / a shared workspace repo for teammates. Any but the
+   first → **team target**: read [references/team-target.md](references/team-target.md) now; its rules replace
+   the defaults it names. Builder → also [references/builder-target.md](references/builder-target.md). If
+   `<config>/team-onboard/log.md` says `Role: builder`, put that option first as recommended.
 6. Shared Google Drive folder (URL or skip)? Ask in plain text, not as options. Record it in the
    workspace map and run log as "ask before reading" (often large, messy); don't open it now.
 Ask only the questions that apply; over 4, use a second call.
@@ -275,7 +277,7 @@ Read [references/templates.md](references/templates.md) and fill the templates.
   than copying them. Costly or outward-facing runs get `disable-model-invocation: true`.
   Workspace: skills using workspace-only paths go in the root `.claude/skills/` (root CLAUDE.md
   says to start sessions at the root); skills the whole team needs go in the child repo.
-- **Team target**: apply team-target.md §2–§8; it replaces the Secrets bullet below.
+- **Team target**: apply team-target.md §2–§8 (builder: then builder-target.md §2–§5); it replaces the Secrets bullet below.
 - **Secrets**: create `.secrets/` and `.envrc` with placeholder paths only. Never write a key
   value. Ensure `.gitignore` covers `.secrets/`, `.envrc` if it holds anything personal,
   `.env*` and `*.pii.*`. Tell the user to run `direnv allow`. If there's no git repo and the
@@ -335,7 +337,7 @@ Two reviews: first of the setup this run produced, then of this skill.
   the global file's style rules; `.gitignore` covers `.secrets/`, `.env*`, `*.pii.*` and
   `CLAUDE.local.md`; `autoMemoryDirectory` is set and resolves in the root and every child repo;
   `memory/` is tracked in workspaces and solo repos and excluded in team repos. Team target:
-  also the checks in team-target.md §9.
+  also the checks in team-target.md §9 (builder: and builder-target.md §6).
 - Fix defects that are clearly yours (a broken path, a missing pointer) straight away and
   say so. Anything needing a judgment call goes to the user as a proposal. Record the
   results in the run log.
