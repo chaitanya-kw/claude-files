@@ -26,6 +26,7 @@ explains each step in plain words and asks before every install, sign-in, move o
    may commit, push branches and open pull requests in any repo they have access to, but never
    pushes to `main`, merges or deploys to a live site. Builders are strongly advised to name
    branches `builder/<name>/<task>`, and check that `main` is protected before their first push.
+   Either role may deploy prototypes to their own free Cloudflare account, after an OK.
    Permission rules back this up: pushes that name `main` or `master` are blocked, and opening
    a pull request asks first. A small hook (`scripts/home-folder-guard.mjs`) stops Claude
    leaving loose files in the home folder; settings files and subfolders still work.

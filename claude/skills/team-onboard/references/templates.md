@@ -35,6 +35,10 @@ the log without the tag, and drop the others. The "Building" section is for buil
   a branch that deploys the live site, merge pull requests or start a live deployment, even if
   I ask; tell me who to ask instead. You may commit, push other branches and open pull requests
   in any repo I have access to, after showing me what goes in.
+- Exception to the deployment rule: you may deploy a prototype to my own free Cloudflare
+  account. First check which account is signed in, tell me the address will be public, and get
+  my OK. Use made-up data only, never a client's live domain, and never add a payment method or
+  a paid plan. An approved prototype that becomes a real site follows the normal rules.
 - Never show customer personal data (names, emails, phone numbers, addresses, ID numbers) in
   chat. Queries that return personal data go through the project's export tool: it writes a
   `.pii.` file for me to open and a redacted copy you work from.

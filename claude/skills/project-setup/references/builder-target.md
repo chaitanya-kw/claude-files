@@ -23,6 +23,7 @@ A builder changes code and opens pull requests; a developer reviews and merges t
   - Say what a push to each long-lived branch sets off ("`staging` auto-deploys to the test
     site"). Before pushing to one, Claude says so and waits for an OK.
   - Never push to `main`, `master` or the branch that deploys the live site; never merge.
+    Deploying a prototype to their own free Cloudflare account is allowed (global CLAUDE.md).
   - Force-push only to their own branch, with `--force-with-lease`, after Claude has said what
     it would overwrite and they agree. Never on a branch other people use.
 - **Branch protection.** In Phase 3, for each repo, check the main branch:
