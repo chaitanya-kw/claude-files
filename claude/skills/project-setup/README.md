@@ -47,7 +47,8 @@ teammate's machine first.
 developers. It uses the team target plus a "How we build here" section: a recommended branch
 name, what each push sets off, a branch protection check, checks to run before a pull request
 and areas to leave to a developer. It blocks no branch names. Details in
-`references/builder-target.md`.
+`references/builder-target.md`. For other team setups, only pushes to the branch that deploys the
+live site are blocked; Claude asks before any other push.
 
 **pii-export** (`tools/pii-export/`): a small Node tool, no dependencies, that the team
 target installs in each workspace. Other setups are offered it when the project will receive
