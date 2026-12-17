@@ -22,7 +22,8 @@ explains each step in plain words and asks before every install, sign-in, move o
 4. **Global defaults**: a marked block in the user's global CLAUDE.md (plain-language
    explanations, read-only by default, no PII in chat, `.pii.` export files, care with
    anything a client will read) and baseline permission rules in user settings. The written
-   rules depend on the user's role, which is set once: a **PM** never pushes code; a **builder**
+   rules depend on the user's role, which is set once: for a **PM**, Claude doesn't
+   push code unless they ask and approve that push, and never to `main`; a **builder**
    may commit, push branches and open pull requests in any repo they have access to, but never
    pushes to `main`, merges or deploys to a live site. Builders are strongly advised to name
    branches `builder/<name>/<task>`, and check that `main` is protected before their first push.

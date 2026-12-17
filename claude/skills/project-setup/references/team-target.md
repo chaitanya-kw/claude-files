@@ -124,8 +124,9 @@ Rules for the CLAUDE.md and the database skill:
 
 ## 5. Settings
 
-- Project deny rules (builders: no branch rules, see builder-target.md §2): the deploy branches (`Bash(git push origin <branch>*)` for each
-  auto-deploy branch), tool output folders that hold personal data, and the credential folders
+- Project deny rules (builders: no branch rules, see builder-target.md §2): the branch that deploys the live site
+  (`Bash(git push origin <branch>*)`; other branches aren't blocked, since the user baseline asks
+  before every push), tool output folders that hold personal data, and the credential folders
   from section 2. Generic secret and PII rules are already in the user baseline; repeat them
   only in a shared workspace repo, where you can't assume the baseline.
 - Allow-list the read-only commands and MCP tools each project skill runs, so the user isn't
@@ -174,8 +175,8 @@ code still answers most of Phases 1–4; the PM can't fill the gaps.
   hosting and database questions in an **open questions for the dev lead** list instead of
   asking the PM.
 - Where a fact is unknown, write the safe default and mark it unverified in CLAUDE.md:
-  treat `main`, `master`, `production`, `live` and `staging` as deploy branches (deny pushes
-  to them), and treat every database as production.
+  treat `main`, `master`, `production` and `live` as live deploy branches (deny pushes to
+  them) and `staging` as a test deploy branch (ask first), and treat every database as production.
 - Write `ACCESS-REQUEST.md` at the workspace root: per system the PM needs (database, API,
   cloud project), what to send (env file with which variable names, SSH key, service account
   with read-only role), where the PM will save it (`~/.config/<tool>/`), and the open questions

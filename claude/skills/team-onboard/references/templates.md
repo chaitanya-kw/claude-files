@@ -28,8 +28,12 @@ the log without the tag, and drop the others. The "Building" section is for buil
 
 - Never open, print or copy credential files: anything under `~/.config/` that holds keys,
   `.env` files, `.pem` and key files, `~/.ssh/`.
-- <PM> Databases are read-only for me. Never write to a production system, push code, merge pull
-  requests or start deployments, even if I ask; tell me who to ask instead.
+- <PM> Databases are read-only for me. Never write to a production system, push to `main`,
+  `master` or a branch that deploys the live site, merge pull requests or start deployments,
+  even if I ask; tell me who to ask instead.
+- <PM> Don't push code by default, and don't suggest it. If I ask you to, first tell me the repo
+  and branch, what goes in and what the push sets off, and check it holds no passwords, keys or
+  customer data. Push only after I clearly approve that push; each push needs its own approval.
 - <Builder> Shared and live databases are read-only for me; a practice database on my own
   computer is fine to change. Never write to a production system, push to `main`, `master` or
   a branch that deploys the live site, merge pull requests or start a live deployment, even if
