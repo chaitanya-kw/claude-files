@@ -32,8 +32,9 @@ explains each step in plain words and asks before every install, sign-in, move o
    a pull request asks first. A small hook (`scripts/home-folder-guard.mjs`) stops Claude
    leaving loose files in the home folder; settings files and subfolders still work.
    Formatting, language and file types stay the user's own choice. This step also installs
-   small safety skills: `client-check` for everyone, and `add-workflow` (GitHub Actions with
-   time limits) for builders.
+   small safety skills: `client-check` and `wrap-up` (a short note on where a task stands, for
+   the next conversation) for everyone, and `add-workflow` (GitHub Actions with time limits)
+   for builders.
 5. **General-tasks folder**: `~/projects/general-tasks`, for one-off and everyday work that
    isn't about one project, with its own CLAUDE.md, an inbox, archive, memory, `pii-export`
    for redacting files people send, and `TOOLS.md`, the user's library of tools that aren't

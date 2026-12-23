@@ -226,7 +226,8 @@ projects." If they already keep a folder like this, offer to use it (or rename i
 ### Step 4e: Safety skills
 
 Small skills the user can type in any project. Each is one file in `references/user-skills/`:
-- everyone: `client-check` (checks a text before it goes to a client);
+- everyone: `client-check` (checks a text before it goes to a client) and `wrap-up` (saves
+  where a task stands, so a new conversation can carry on);
 - builders also: `add-workflow` (GitHub Actions with time limits and safe defaults).
 
 1. Say in one sentence what each one for their role does, and get one yes for the batch.
