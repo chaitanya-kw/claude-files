@@ -8,7 +8,7 @@ C = cfg.load()
 OWNER = C["github"]["owner"]
 REPOS = C["github"]["repos"]
 DEVS = {g: d["short"] for d in C["devs"] for g in ([d["github"]] if d.get("github") else []) + d.get("github_aliases", [])}
-TZ = ZoneInfo(C["timezone"])  # the zone devs log in; Zoho dates use it too
+TZ = ZoneInfo(C["timezone"])  # the zone devs log in; Kilowott Projects dates use it too
 PROJECT = C["github"].get("project")
 MONTHS = {m: i for i, m in enumerate(["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"], 1)}
 
@@ -17,6 +17,18 @@ DATE_RE = re.compile(r"^\s*[-*]?\s*(?:\*\*)?(?:(\d{1,2})\s+([A-Za-z]{3})[a-z]*|(
 DUR_RE = re.compile(r"(\d+(?:\.\d+)?)\s*(hours?|hrs?|h|minutes?|mins?|m)\b", re.I)
 SPENT_RE = re.compile(r"(?:time\s*spent|time\s*log(?:ged)?|spent|time)\s*[:\-]?\s*((?:\d+(?:\.\d+)?\s*(?:hours?|hrs?|h|minutes?|mins?|m)\b\s*(?:and\s*)?)+)", re.I)
 HOURISH_RE = re.compile(r"\b\d+(?:\.\d+)?\s*(?:hours?|hrs?|minutes?|mins?)\b", re.I)
+
+# "Worked 4.5 hrs on this issue on 09/11/2026." / "Worked 8 hours on this task on 26th October 2026" (dd/mm/yyyy)
+WORKED_RE = re.compile(r"\bworked\s+((?:\d+(?:\.\d+)?\s*(?:hours?|hrs?|h|minutes?|mins?|m)\b\s*(?:and\s*)?)+).*?\bon\s+(\d{1,2}/\d{1,2}/\d{4}|\d{1,2}(?:st|nd|rd|th)?\s+[A-Za-z]+\s+\d{4})", re.I)
+
+def worked_date(s, posted):
+    m = re.fullmatch(r"(\d{1,2})/(\d{1,2})/(\d{4})", s)
+    if m:
+        return dt.date(int(m.group(3)), int(m.group(2)), int(m.group(1)))
+    m = re.fullmatch(r"(\d{1,2})(?:st|nd|rd|th)?\s+([A-Za-z]{3})[A-Za-z]*\s+(\d{4})", s)
+    if m and MONTHS.get(m.group(2).lower()):
+        return dt.date(int(m.group(3)), MONTHS[m.group(2).lower()], int(m.group(1)))
+    return None
 
 def duration(text):
     h = 0.0
@@ -40,6 +52,11 @@ def parse(body, posted):
     entries, unparsed = [], []
     lines = [l for l in body.splitlines() if l.strip()]
     for line in lines:
+        w = WORKED_RE.search(line)
+        if w:
+            d = worked_date(w.group(2), posted)
+            entries.append((d or posted, duration(w.group(1)), None, "line" if d else "comment"))
+            continue
         m = SPENT_RE.search(line)
         if not m:
             if HOURISH_RE.search(line) and re.search(r"(?i)spent|worked|logged|time", line):

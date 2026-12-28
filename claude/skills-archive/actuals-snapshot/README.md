@@ -1,5 +1,7 @@
 # actuals-snapshot
 
+> **Archived (2026-12-28).** It exports from Zoho Projects, and the planning sheet it feeds gets logged hours from the weekly Zoho timesheet xlsx. Both are discontinued. Kept for reference and not maintained.
+
 A Claude Code skill that exports per-person **allocated** hours from Zoho Projects for a month and uploads the CSV to Google Drive. Part 2 of the two-part capacity planning export (see [`project-snapshot`](../project-snapshot/)).
 
 Logged hours are not exported. The planning sheet computes them from the weekly Zoho timesheet xlsx.
@@ -9,8 +11,8 @@ Logged hours are not exported. The planning sheet computes them from the weekly 
 ## Installation
 
 ```bash
-cp -r claude/skills/actuals-snapshot ~/.claude/skills/
-cp -r claude/skills/project-snapshot ~/.claude/skills/   # required: its build script supplies the project list
+cp -r claude/skills-archive/actuals-snapshot ~/.claude/skills/
+cp -r claude/skills-archive/project-snapshot ~/.claude/skills/   # required: its build script supplies the project list
 ```
 
 Both skills must sit side by side in the same skills folder: this skill runs `project-snapshot`'s `build_projects.py` and `workspace.py` via `../project-snapshot`.

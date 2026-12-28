@@ -1,6 +1,8 @@
 # planning-sheet
 
-Google Apps Script that turns a Google Sheet into the capacity planning sheet: project budgets, per-person allocations, logged hours from timesheets, and a what-if plan on top. It reads the CSVs that the [`project-snapshot`](../../claude/skills/project-snapshot/) and [`actuals-snapshot`](../../claude/skills/actuals-snapshot/) skills upload to Google Drive, plus the weekly Zoho timesheet xlsx.
+> **Inputs discontinued (2026-12-28).** The two snapshot skills are archived and the weekly Zoho timesheet xlsx is no longer produced, so Sync has no new data to load.
+
+Google Apps Script that turns a Google Sheet into the capacity planning sheet: project budgets, per-person allocations, logged hours from timesheets, and a what-if plan on top. It reads the CSVs that the [`project-snapshot`](../../claude/skills-archive/project-snapshot/) and [`actuals-snapshot`](../../claude/skills-archive/actuals-snapshot/) skills upload to Google Drive, plus the weekly Zoho timesheet xlsx.
 
 The script adds a **Planning** menu with three actions:
 

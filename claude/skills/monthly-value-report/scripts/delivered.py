@@ -7,6 +7,7 @@ import cfg
 C = cfg.load()
 OWNER, REPOS = C["github"]["owner"], C["github"]["repos"]
 BRANCH = C["github"].get("deploy_branches", {})
+PR_REPOS = C["github"].get("pr_repos", {})  # repo -> ["<org>/<repo>", ...] when its PRs are outside <owner>
 
 def write(path, rows, fields):
     with open(path, "w", newline="") as fh:
@@ -25,9 +26,12 @@ def main():
                            "is_parent": C["github"].get("parent_label", "parent") in labels,
                            "assignees": " ".join(a["login"] for a in i["assignees"]), "url": i["url"]})
         branch = BRANCH.get(r, "main")
-        for p in cfg.gh_json(["pr", "list", "-R", f"{OWNER}/{r}", "--state", "merged", "--base", branch, "--limit", "500",
-                              "--search", f"merged:{start}..{end}",
-                              "--json", "number,title,body,mergedAt,author,url"]):
+        merged = []
+        for full in PR_REPOS.get(r, [f"{OWNER}/{r}"]):
+            merged += cfg.gh_json(["pr", "list", "-R", full, "--state", "merged", "--base", branch, "--limit", "500",
+                                   "--search", f"merged:{start}..{end}",
+                                   "--json", "number,title,body,mergedAt,author,url"])
+        for p in merged:
             if p["title"].lower().startswith("revert"):  # a revert undoes a change, so it isn't a change shipped
                 continue
             # Issues named with a closing keyword in the body, else any #n in the title (same-repo references only)

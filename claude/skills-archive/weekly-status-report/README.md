@@ -1,5 +1,7 @@
 # weekly-status-report
 
+> **Archived (2026-12-28).** It is no longer in use. Kept for reference and not maintained.
+
 A skill that generates a weekly status report for any GitHub Project V2 in PDF, HTML, or CSV format. Runs in Claude Code and on claude.ai.
 
 ---
@@ -9,10 +11,10 @@ A skill that generates a weekly status report for any GitHub Project V2 in PDF, 
 **Claude Code**
 
 ```bash
-cp -r claude/skills/weekly-status-report ~/.claude/skills/
+cp -r claude/skills-archive/weekly-status-report ~/.claude/skills/
 ```
 
-**claude.ai**: zip the folder (`cd claude/skills && zip -r weekly-status-report.zip weekly-status-report`) and upload it under Settings → Capabilities → Skills.
+**claude.ai**: zip the folder (`cd claude/skills-archive && zip -r weekly-status-report.zip weekly-status-report`) and upload it under Settings → Capabilities → Skills.
 
 Requires:
 - Python 3.8+

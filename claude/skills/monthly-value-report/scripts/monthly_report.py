@@ -1,35 +1,39 @@
 # Monthly value report: what was delivered, the value it brought, and where the dev hours went (by priority).
 # Usage (from the project folder): monthly_report.py <YYYY-MM> <work dir> <--gaps | --preview | out.pdf | out.html> [more outputs]
-#   --gaps     per dev and day: Zoho hours vs GitHub-logged hours, with the Zoho note, to write allocations.csv from
+#   --gaps     per dev and day: logged hours vs GitHub hours, with the time log's note, to write allocations.csv from
 #   --preview  hour placement summary and the report content as bullets, for approval
-# Reads from <work dir>: zoho.csv (zoho_hours.py), github_hours.csv (gh_hours.py), delivered_issues.csv and
+# Reads from <work dir>: timelogs.csv (time_logs.py), github_hours.csv (gh_hours.py), delivered_issues.csv and
 # merged_prs.csv (delivered.py), allocations.csv (optional: dev,date,epic,hours,source,description; date may be blank
 # for a month-level placement) and content.json (intro, highlights, per-priority delivered/value text).
-# Zoho projects listed in config zoho.sm_projects (support & maintenance agreements) are kept out of the priority
+# Projects listed in config kilowott.sm_projects (support & maintenance agreements) are kept out of the priority
 # placement and shown as their own task table, from content.json "sm_tasks". A person with "fixed_epic" in the config
 # (e.g. the project manager) has all their non-S&M hours placed on that one line, with no GitHub lookup.
-# An allocation row with source=override replaces the GitHub logs for that dev and day. One with source=zoho-total
-# adds billable hours the export is missing (the user's confirmed Zoho total minus the export); blank date = month level.
-# Hours basis is Zoho billable. Per dev and day, GitHub hours are scaled down to the Zoho total when they exceed it;
-# Zoho hours left over after GitHub logs and allocations are spread over that dev's month mix and reported as estimated.
+# An allocation row with source=override replaces the GitHub logs for that dev and day. One with source=confirmed-total
+# adds billable hours the time report is missing (the user's confirmed total minus what the report has); blank date = month level.
+# Hours basis is logged billable time. Per dev and day, GitHub hours are scaled down to the logged total when they exceed it;
+# logged hours left over after GitHub logs and allocations are spread over that dev's month mix and reported as estimated.
 import collections, csv, datetime as dt, html, json, os, sys
 import cfg, kw_report as kw
 
 C = cfg.load()
 DEVS = [d["short"] for d in C["devs"]]
 FIXED = {d["short"]: d["fixed_epic"] for d in C["devs"] if d.get("fixed_epic")}
-SM = set(C["zoho"].get("sm_projects", []))
+SM = set(C["kilowott"].get("sm_projects", []))
 esc = html.escape
 
 def rows(work, name):
     p = os.path.join(work, name)
     return list(csv.DictReader(open(p))) if os.path.exists(p) and os.path.getsize(p) else []
 
+def timelogs(work):
+    # zoho.csv is the same file from months built before the move to Kilowott Projects
+    return rows(work, "timelogs.csv") or rows(work, "zoho.csv")
+
 def place(work, verbose=False):
-    zoho, gh, alloc = rows(work, "zoho.csv"), rows(work, "github_hours.csv"), rows(work, "allocations.csv")
-    # replaced.csv (start,end,source): windows whose hours come from an already-sent weekly report instead of Zoho,
-    # e.g. when the Zoho export is incomplete. Zoho, GitHub and dated allocations in the window are ignored; the
-    # window's allocation rows with source=weekly-report stand in for both the Zoho hours and their placement.
+    zoho, gh, alloc = timelogs(work), rows(work, "github_hours.csv"), rows(work, "allocations.csv")
+    # replaced.csv (start,end,source): windows whose hours come from an already-sent weekly report instead of the time logs,
+    # e.g. when the logged time is incomplete. Time logs, GitHub and dated allocations in the window are ignored; the
+    # window's allocation rows with source=weekly-report stand in for both the logged hours and their placement.
     win = [(r["start"], r["end"], r.get("dev") or "") for r in rows(work, "replaced.csv")]
     inwin = lambda dev, d: any(a <= d <= b and (not w or w == dev) for a, b, w in win)
     zoho = [r for r in zoho if not inwin(r["dev"], r["date"]) and r["project"] not in SM]
@@ -56,9 +60,9 @@ def place(work, verbose=False):
         items[e][f'{r["title"]} ({r["repo"]}#{r["issue"]})'] += float(r["hours"])
     month_alloc = collections.defaultdict(lambda: collections.defaultdict(float))
     for r in alloc:
-        # weekly-report / zoho-total rows are billable hours missing from the export (confirmed by the user), so they
-        # count as Zoho hours as well as being placed
-        if r["source"] in ("weekly-report", "zoho-total"):
+        # weekly-report / confirmed-total rows are billable hours missing from the time report (confirmed by the user), so they
+        # count as logged hours as well as being placed
+        if r["source"] in ("weekly-report", "confirmed-total", "zoho-total"):
             z[(r["dev"], r["date"])] += float(r["hours"])
         if r["date"]:
             day[(r["dev"], r["date"])][r["epic"]] += float(r["hours"])
@@ -69,7 +73,7 @@ def place(work, verbose=False):
         for k in sorted(set(z) | set(day)):
             got = sum(day[k].values())
             if abs(z[k] - got) > 0.05:
-                print(f"{k[0]} {k[1]}: Zoho {z[k]:.2f} h, logged {got:.2f} h, gap {z[k] - got:+.2f} h"
+                print(f"{k[0]} {k[1]}: logged {z[k]:.2f} h, GitHub {got:.2f} h, gap {z[k] - got:+.2f} h"
                       + (f" | GitHub: " + ", ".join(f"{e} {h:g}" for e, h in day[k].items()) if day[k] else "")
                       + "".join(f"\n    note {n[:600]}" for n in notes[k]))
         return
@@ -89,8 +93,8 @@ def place(work, verbose=False):
         left[dev] += zh - tot * f
     est = collections.defaultdict(collections.Counter)
     for dev in DEVS:
-        # Leftover Zoho hours: month-level allocations first, then the dev's own month mix. GitHub logs on days with no
-        # billable Zoho time are ignored: those days are usually unbilled (training, other clients)
+        # Leftover logged hours: month-level allocations first, then the dev's own month mix. GitHub logs on days with no
+        # billable logged time are ignored: those days are usually unbilled (training, other clients)
         for i, mix in enumerate((month_alloc[dev], {}, {e: hours[e][dev] for e in hours if hours[e][dev]})):
             if left[dev] <= 0.05 or not mix:
                 continue
@@ -121,12 +125,12 @@ def main():
     if outs == ["--gaps"]:
         place(work, verbose=True)
         return
-    unknown = sorted({r["dev"] for r in rows(work, "zoho.csv")} - set(DEVS))
+    unknown = sorted({r["dev"] for r in timelogs(work)} - set(DEVS))
     if unknown:
         sys.exit("People with billable time who aren't in report.config.json devs: " + ", ".join(unknown)
                  + ". Ask the user what each does on the project, then add them (github login, or fixed_epic for a role line).")
     hours, est, left, scaled, z, items = place(work)
-    smz = [r for r in rows(work, "zoho.csv") if r["project"] in SM]
+    smz = [r for r in timelogs(work) if r["project"] in SM]
     win = [(r["start"], r["end"], r.get("dev") or "", r["source"]) for r in rows(work, "replaced.csv")]
     content = json.load(open(os.path.join(work, "content.json")))
     pc = content.get("priorities", {})
@@ -146,10 +150,10 @@ def main():
     for t in sm_tasks:
         smt_dev[t["dev"]] += float(t["hours"])
     if smz and any(abs(smz_dev[d] - smt_dev[d]) > 0.05 for d in set(smz_dev) | set(smt_dev)):
-        sys.exit("content.json sm_tasks ({date, dev, task, hours}) don't add up to the S&M Zoho hours per person: "
-                 + ", ".join(f"{d} Zoho {smz_dev[d]:g} vs tasks {smt_dev[d]:g}" for d in sorted(set(smz_dev) | set(smt_dev)))
-                 + "\nS&M Zoho rows:\n" + "\n".join(f'{r["date"]} {r["dev"]} {r["hours"]} h: {r["note"]}' for r in smz))
-    sm_label = C["zoho"].get("sm_label", "Support & maintenance")
+        sys.exit("content.json sm_tasks ({date, dev, task, hours}) don't add up to the S&M logged hours per person: "
+                 + ", ".join(f"{d} logged {smz_dev[d]:g} vs tasks {smt_dev[d]:g}" for d in sorted(set(smz_dev) | set(smt_dev)))
+                 + "\nS&M logged rows:\n" + "\n".join(f'{r["date"]} {r["dev"]} {r["hours"]} h: {r["note"]}' for r in smz))
+    sm_label = C["kilowott"].get("sm_label", "Support & maintenance")
     sm_devs = [d for d in DEVS if smz_dev[d]]
     issues, prs = rows(work, "delivered_issues.csv"), rows(work, "merged_prs.csv")
     closed = [i for i in issues if i["is_parent"] != "True"]
@@ -160,18 +164,18 @@ def main():
     label = f"{m0:%B %Y}"
 
     if outs == ["--preview"]:
-        print("Hour placement (Zoho billable is the basis):")
+        print("Hour placement (logged billable time is the basis):")
         for a, b, w, src in win:
             print(f"- {a} to {b}{' for ' + w if w else ''} taken from {src}")
         for dev in DEVS:
             e_dev = sum(est[e][dev] for e in est)
-            print(f"- {dev}: Zoho {zt[dev]:.1f} h, placed {acc[dev]:.1f} h (estimated spread {e_dev:.1f} h; GitHub hours trimmed to Zoho {scaled[dev]:.1f} h)"
+            print(f"- {dev}: logged {zt[dev]:.1f} h, placed {acc[dev]:.1f} h (estimated spread {e_dev:.1f} h; GitHub hours trimmed to logged time {scaled[dev]:.1f} h)"
                   + (f"; UNPLACED {left[dev]:.1f} h" if left[dev] > 0.05 else ""))
-        # Weekdays with no billable log usually mean a stale export or late logging: check before trusting the totals
+        # Weekdays with no billable log usually mean late logging: check before trusting the totals
         last = (m0.replace(day=28) + dt.timedelta(days=4)).replace(day=1) - dt.timedelta(days=1)
         wd = [m0 + dt.timedelta(i) for i in range((last - m0).days + 1) if (m0 + dt.timedelta(i)).weekday() < 5
               and (m0 + dt.timedelta(i)).isoformat() not in C.get("holidays", [])]
-        print("Weekdays with no billable Zoho log (stale export, leave or late logging? check before building):")
+        print("Weekdays with no billable time logged (leave, late logging or another team? check before building):")
         smday = {(r["dev"], r["date"]) for r in smz}
         for dev in [d for d in DEVS if d not in FIXED]:
             miss = [f"{d:%a %d}" for d in wd if not z.get((dev, d.isoformat())) and (dev, d.isoformat()) not in smday and not any(a <= d.isoformat() <= b and (not w or w == dev) for a, b, w, _ in win)]
@@ -213,10 +217,11 @@ def main():
               f"<b>{sum(hours[e].values()):.1f}</b>"] for e in order if sum(hours[e].values()) >= 0.5]
     dev_title = content.get("dev_title", "What we delivered")
     sections.append((dev_title, kw.table(cols, vrows, ["Total", f"{total:.1f}"])))
-    tcols = [("Priority", "left", None)] + [(d, "right", "46px") for d in DEVS] + [("Total", "right", "56px"), ("Share", "right", "50px")]
-    trows = [[esc(pc.get(e, {}).get("title") or name(e))] + [f"{hours[e][d]:.1f}" if hours[e][d] >= 0.05 else "–" for d in DEVS]
+    cdevs = [d for d in DEVS if acc[d] >= 0.05]  # people with no hours this month get no column
+    tcols = [("Priority", "left", None)] + [(d, "right", "46px") for d in cdevs] + [("Total", "right", "56px"), ("Share", "right", "50px")]
+    trows = [[esc(pc.get(e, {}).get("title") or name(e))] + [f"{hours[e][d]:.1f}" if hours[e][d] >= 0.05 else "–" for d in cdevs]
              + [f"<b>{sum(hours[e].values()):.1f}</b>", f"{100 * sum(hours[e].values()) / total:.0f}%"] for e in order if sum(hours[e].values()) >= 0.05]
-    foot = ["Total"] + [f"{acc[d]:.1f}" for d in DEVS] + [f"{total:.1f}", "100%"]
+    foot = ["Total"] + [f"{acc[d]:.1f}" for d in cdevs] + [f"{total:.1f}", "100%"]
     # No footnote on how hours were placed: that's internal and stays off the client report
     sections.append(("Where the time went", kw.table(tcols, trows, foot), True))
     if smz:

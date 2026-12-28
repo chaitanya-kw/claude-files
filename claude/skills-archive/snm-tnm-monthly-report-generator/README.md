@@ -1,5 +1,7 @@
 # snm-tnm-monthly-report-generator
 
+> **Archived (2026-12-28).** Use [`monthly-value-report`](../../skills/monthly-value-report/) for monthly client reports. Kept for reference and not maintained.
+
 Generates a branded Kilowott monthly client report as a self-contained HTML file, combining S&M (Support & Maintenance) and T&M (Time & Materials) sections.
 
 ## What it does
@@ -81,7 +83,7 @@ Report sections (numbered sequentially, gaps closed if any are omitted): Summary
 `SKILL.md` and `references/` in this folder are the source. `snm-tnm-monthly-report-generator.skill` is the same content zipped for claude.ai. Rebuild it after any change:
 
 ```bash
-cd claude/skills && rm -f snm-tnm-monthly-report-generator/snm-tnm-monthly-report-generator.skill && \
+cd claude/skills-archive && rm -f snm-tnm-monthly-report-generator/snm-tnm-monthly-report-generator.skill && \
   zip -r -X snm-tnm-monthly-report-generator/snm-tnm-monthly-report-generator.skill \
   snm-tnm-monthly-report-generator/SKILL.md snm-tnm-monthly-report-generator/references
 ```
@@ -90,7 +92,7 @@ cd claude/skills && rm -f snm-tnm-monthly-report-generator/snm-tnm-monthly-repor
 
 ```bash
 mkdir -p ~/.claude/skills/snm-tnm-monthly-report-generator
-cp -r claude/skills/snm-tnm-monthly-report-generator/{SKILL.md,references} ~/.claude/skills/snm-tnm-monthly-report-generator/
+cp -r claude/skills-archive/snm-tnm-monthly-report-generator/{SKILL.md,references} ~/.claude/skills/snm-tnm-monthly-report-generator/
 ```
 
 **claude.ai**: upload `snm-tnm-monthly-report-generator.skill` under Settings → Capabilities → Skills (replace the existing version).

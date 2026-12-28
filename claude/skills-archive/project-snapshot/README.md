@@ -1,5 +1,7 @@
 # project-snapshot
 
+> **Archived (2026-12-28).** It exports from Zoho Projects, which is no longer maintained for time tracking and planning. Kept for reference and not maintained.
+
 A Claude Code skill that exports active project metadata from Zoho Projects to a CSV and uploads it to Google Drive. Part 1 of the two-part capacity planning export (see [`actuals-snapshot`](../actuals-snapshot/)).
 
 ---
@@ -7,7 +9,7 @@ A Claude Code skill that exports active project metadata from Zoho Projects to a
 ## Installation
 
 ```bash
-cp -r claude/skills/project-snapshot ~/.claude/skills/
+cp -r claude/skills-archive/project-snapshot ~/.claude/skills/
 ```
 
 Install `actuals-snapshot` alongside it (same skills folder) if you also want allocations; it uses this skill's scripts.

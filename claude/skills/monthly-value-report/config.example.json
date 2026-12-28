@@ -18,7 +18,7 @@
   "devs": [
     {
       "short": "<First name>",
-      "zoho": "<Zoho user name as in the timesheet>",
+      "kilowott": "<name as in Kilowott Projects>",
       "github": "<github login>",
       "github_aliases": [
         "<other github login of the same person, optional>"
@@ -26,11 +26,11 @@
     },
     {
       "short": "<PM first name>",
-      "zoho": "<Zoho user name>",
+      "kilowott": "<name as in Kilowott Projects>",
       "fixed_epic": "Planning, coordination, reporting and management"
     }
   ],
-  "zoho": {
+  "kilowott": {
     "projects": [
       "NI-0000",
       "NI-0001"
@@ -38,8 +38,12 @@
     "sm_projects": [
       "NI-0001"
     ],
-    "sm_label": "Support & maintenance (S&M)",
-    "timesheet_drive_folder": "<Drive folder id, optional>"
+    "sm_label": "Support & maintenance (S&M)"
+  },
+  "weekly": {
+    "output_dir": "weekly-reports",
+    "file_prefix": "<client>-dev-hours",
+    "epic_overrides": true
   },
   "epic_overrides": {
     "<repo>#123": "<repo>#10"

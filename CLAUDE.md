@@ -18,6 +18,7 @@ Personal collection of Claude Code skills, Gemini CLI custom commands, a Google 
 
 ```
 claude/skills/     Personal Claude Code skills (copy SKILL.md to ~/.claude/skills/<name>/)
+claude/skills-archive/  Archived skills, kept for reference only (don't install or update)
 dashboard/         Shareable skills and Gemini CLI TOML commands for project teams
   <name>/SKILL.md      Claude Code skill body
   <name>/<name>.toml   Gemini CLI custom command
