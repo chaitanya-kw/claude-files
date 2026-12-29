@@ -23,6 +23,7 @@ Each file or tool has its own README.
 | `project-instructions-creator` | `claude/skills/project-instructions-creator/` | Create Claude Project instructions for a new engagement |
 | `meeting-action-items` | `claude/skills/meeting-action-items/` | Turn a meeting transcript into Asana tasks in your Inbox |
 | `timesheet-summary` | `claude/skills/timesheet-summary/` | Daily timesheet summaries (<500 chars) for a date range, from Google Calendar and Claude Code sessions |
+| `ticket-writer` | `claude/skills/ticket-writer/` | Turn rough notes, client requests or Slack messages into consistent GitHub issues, with parent, type and priority. Reads project details from `tickets.config.json` |
 
 ---
 

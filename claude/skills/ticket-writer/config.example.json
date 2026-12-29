@@ -1,0 +1,30 @@
+{
+  "project": "Example Shop",
+  "issue_repos": [
+    {
+      "repo": "your-org/shop-web",
+      "covers": "web shop, checkout and admin pages",
+      "code_repos": ["client-org/shop-web"]
+    },
+    {
+      "repo": "your-org/shop-app",
+      "covers": "iOS and Android app"
+    }
+  ],
+  "board": { "owner": "your-org", "number": 1, "title": "Shop Overview" },
+  "parents": {
+    "priorities_file": "PRIORITIES.md",
+    "label": "parent",
+    "catch_all": "your-org/shop-web#100"
+  },
+  "areas": ["Checkout", "Payments", "Admin", "Mobile app", "Other"],
+  "where": ["Web shop", "Admin pages", "Mobile app"],
+  "types": { "Bug": "bug", "Enhancement": "enhancement", "Question": "question" },
+  "labels": {
+    "client": "client request",
+    "region": [],
+    "topic": ["payments", "security"],
+    "never_set": ["in progress", "completed"]
+  },
+  "notes": ["Write tickets in English. Quote buttons and messages exactly as they appear in the app."]
+}
