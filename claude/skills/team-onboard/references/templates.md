@@ -235,8 +235,8 @@ Earlier Claude use: <Code tab folders, claude.ai Projects, …>.
 ## Steps
 
 - [ ] 1 Tools: <installed / waiting on IT for X>
-- [ ] 2 GitHub: <login, orgs visible>
-- [ ] 3 Google Cloud: <default project, hook installed, BigQuery cap <GB> (project quota: set / unknown) or no BigQuery> (or n/a)
+- [ ] 2 GitHub: <login, orgs visible> (or n/a)
+- [ ] 3 Google Cloud: <default project, hook installed, BigQuery cap <GB>, <verified / not verified yet> (project quota: set / unknown) or no BigQuery> (or n/a)
 - [ ] 4 Global defaults for <role> (pilot deny block: <yes/no>); safety skills <names>; general-tasks folder (pii-export <version>)
 - [ ] 5 <project>: folder, repos, credentials <received / waiting on …>, intake, /project-setup <done / to do>
 - [ ] 6 Leftovers: archived to <path>; can be deleted after <date>

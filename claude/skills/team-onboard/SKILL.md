@@ -59,6 +59,8 @@ and git. So:
    the first open one and tell the user that's what you're doing. If every step is done, go
    to Step 0b. With `add-project <name>`,
    go straight to Step 5 for that project. With `review-deny`, go to Step 8.
+   If they say they need Google Cloud or GitHub now, after skipping it earlier, follow "Adding it
+   later" in Step 3 or Step 2 instead, even when every step is done.
 2. Detect the platform: `uname -s` (`MINGW*`/`MSYS*` = Windows with Git Bash, `Darwin` = macOS).
    On Windows, also run `cmd //c "echo %USERPROFILE%"` and note whether Desktop and Documents
    are redirected into OneDrive (`ls "$USERPROFILE"` and look for `OneDrive*`).
@@ -76,7 +78,8 @@ and git. So:
      someone has given you access to. Never heard of it? You don't need it, and you can add it later."
      Describe each option in a few words: GitHub is where code and tasks are kept; Google Cloud is
      where some teams keep data (not Gmail, Drive or Google Analytics); a database holds a site's
-     orders or customers. Not sure is a no, except for GitHub: Step 2 sorts that out.
+     orders or customers. Not sure is a no, except for GitHub: log it under `Uses:`, and Step 2
+     sorts it out. A project link on GitHub also means they use GitHub.
    - Where they've used Claude so far: the Desktop app's Code tab (which folders?), claude.ai
      Projects (which?), Cowork, anything else.
 5. Create `<config>/team-onboard/log.md` from the template and record the answers (role,
@@ -103,7 +106,9 @@ stays as it is: don't ask about it again or offer to switch it.
 5. **Steps that are new or changed since they onboarded** and apply to them (for example a
    step for a tool the log says they use, whose result Step 7 can't find): explain what the
    step does and why, and run just that step if they agree.
-6. Run the Step 7 checks again and add `- <YYYY-MM-DD> updated to the current skill: <what
+6. **Open items they can close now:** go through the log's open items. If the BigQuery cap is still
+   unverified, ask whether they know their Google Cloud project yet; if so, finish Step 3.2 and 3.2b.
+7. Run the Step 7 checks again and add `- <YYYY-MM-DD> updated to the current skill: <what
    changed, or "nothing to change">` under the log's last line.
 If nothing differs, say so. Then, if Step 7b wouldn't be skipped, offer its lesson: here, ask first and
 start it only after a yes.
@@ -111,7 +116,7 @@ start it only after a yes.
 ## Step 1: Tools
 
 Read tools.md. Install only what the interview needs: git and Node LTS (always: Node runs the
-`pii-export` tool and most MCP servers), gh (GitHub), Python 3 (report and export scripts),
+`pii-export` tool and most MCP servers), gh (if they use GitHub or aren't sure), Python 3 (report and export scripts),
 Google Cloud SDK (gcloud/bq).
 
 - Windows: Git comes first. Without Git Bash, Claude runs in PowerShell and later steps fail
@@ -127,11 +132,21 @@ Google Cloud SDK (gcloud/bq).
 
 ## Step 2: GitHub
 
+If the interview says they don't use GitHub, or they say so at any point below: stop this step, take
+GitHub out of the `Uses:` line in the log (the health check reads it), tick step 2 as "n/a", and go on.
+If they aren't sure, ask: "Does your team keep code or tasks on GitHub? If not, you can skip this."
+Options: **Sign in** / **I need access first** / **I don't need this**. Tell people who skip it that
+they can add it later.
+
+**Adding it later** ("I need GitHub now"): add GitHub to `Uses:`, set steps 1 and 2 back to open in
+the log, install `gh` if it's missing (Step 1, including the restart on Windows), then do this step.
+Offer to fetch the code for projects set up without it (Step 5a).
+
 1. `gh auth status`. If already signed in with the `project` and `read:org` scopes, skip to 4.
    Otherwise explain before signing in: "This connects Claude on this computer to your GitHub account,
    so it can open the projects and boards you can. It asks you before it sends any code." No GitHub
-   account, or not sure: tell them to ask the project lead for access, log step 2 as waiting, and go
-   on with the steps that don't need GitHub.
+   account, but they need one: tell them to ask the project lead for access, log step 2 as waiting,
+   and go on with the steps that don't need GitHub.
 2. Sign in (browser, no tokens): run
    `gh auth login --hostname github.com --git-protocol https --web --scopes "project,read:org"`
    **in the background**, then read its output for the one-time code. Tell the user: "A
@@ -152,14 +167,26 @@ Google Cloud SDK (gcloud/bq).
 
 ## Step 3: Google Cloud (only if they use it)
 
-Many people, builders included, never need this. Skip the step if the interview says they don't
-use it. Otherwise ask one short question before signing in: "Sign in to Google Cloud now? Only needed
+Many people, builders included, never need this. If the interview says they don't use it, tick step 3
+as "n/a" and go on. Otherwise ask one short question before signing in: "Sign in to Google Cloud now? Only needed
 if someone gave you access to it." Options: **Sign in** / **I don't need this**.
 
 If they don't need it, at this question or at any point below: stop this step, take Google Cloud and
 BigQuery out of the `Uses:` line in the log (the health check reads it), tick step 3 as "n/a", and go
 to Step 4. Tell them that if this changes, they can run `/team-onboard` again and say "I need Google
-Cloud now"; then add it back to `Uses:` and do this step.
+Cloud now".
+
+**Adding it later** ("I need Google Cloud now"). Do all of this, in order:
+1. In the log, add Google Cloud (and BigQuery, if they use it) back to `Uses:` and set steps 1, 3
+   and 4 back to open, with "adding Google Cloud" on each. After a restart, this is how you know
+   where to continue and that only the parts below are left.
+2. Install the Google Cloud SDK if `gcloud --version` fails (Step 1). On Windows that includes the
+   restart: they quit Claude fully, reopen it and type `/team-onboard`.
+3. Do this whole step.
+4. Refresh the global CLAUDE.md block (Step 4a), so it gets the Google Cloud lines and, if they use
+   BigQuery, the BigQuery line. Back up first. The rest of Step 4 is only needed if it was never done.
+   If `~/projects/general-tasks/TOOLS.md` exists, add gcloud/bq to it.
+5. Tick the steps, then run the Google Cloud checks in Step 7.
 
 Their Google login for gcloud expires daily (company policy). This step makes that a
 one-click fix instead of a failed task.
@@ -175,8 +202,10 @@ one-click fix instead of a failed task.
    - The list is empty, or they don't recognise anything in it: ask again whether they need
      Google Cloud. "I don't need this" is a fine answer.
    - They need it but don't know which project: leave it unset, add "ask the project lead which
-     Google Cloud project to use" to the log's open items, and carry on. Leave the BigQuery checks
-     that need a project (here and in 2b) until it's set.
+     Google Cloud project to use" to the log's open items, and carry on. If they use BigQuery, still
+     write the cap file in 2b, but leave the checks that need a project (here and in 2b) until it's
+     set. Add a second open item: "BigQuery cap not verified: set the project, then run the check in
+     Step 3.2b". Remove it only when that check has passed.
 2b. **BigQuery spending cap (only if they use BigQuery).** BigQuery charges by how much data a
    query reads, so one broad query on a big table can cost real money. Explain that in one
    sentence, then cap each `bq query` at 10 GB read (`10737418240` bytes; the team lead may
@@ -198,7 +227,8 @@ one-click fix instead of a failed task.
      and fix the location before moving on.
    The cap covers `bq query` only, not the BigQuery web console or scripts that use the
    Python libraries; the hard limit is a per-user daily query quota an admin sets on the
-   Google Cloud project. Note the cap in the log, and whether that quota is known to be set.
+   Google Cloud project. Note in the log the cap, whether it's verified or not verified yet, and
+   whether that quota is known to be set.
 3. Install the expiry check: copy `scripts/gcloud-auth-check.sh` (next to this file) to
    `<config>/hooks/gcloud-auth-check.sh` and add the SessionStart hook from templates.md to
    `<config>/settings.json` (back it up first, merge, never drop existing hooks).
@@ -268,9 +298,19 @@ Small skills the user can type in any project. Each is one file in `references/u
 
 For each project, in the order the user prefers. Log each one as it's done.
 
+If they don't use GitHub (step 2 is "n/a") or are still waiting for access, create the folder without
+code and skip the GitHub parts of a. If they're waiting, add "get the code for <project>" to the open items.
+
 a. **Folder.** Projects live in `~/projects/<project-name>` (lowercase, hyphens). Never under
    OneDrive, Desktop or Documents if those are redirected: syncing breaks git and can copy
    customer data to personal cloud storage.
+   - Know the project's GitHub org before you look for anything. Take it from the project's link or
+     the log. Not there (always check with `add-project`, which skips the interview): ask "Do you have a link
+     to this project on GitHub? It shows me where the code is; you can skip this." No link: list
+     their orgs with `gh api user/orgs --jq '.[].login'` and search each one, and their own account,
+     for the project name (`gh repo list <org>`, as below). Show what you found and let them pick,
+     even if there's only one match; never guess. Nothing found: create the folder without code and
+     add "ask the project lead for the GitHub link" to the open items. Log the org.
    - Look for a shared workspace repo (one with a CLAUDE.md that lists the project's other repos) in
      the project's org. If you're not sure, ask which one the project lead mentioned, if any.
    - Shared workspace repo exists: `gh repo clone <org>/<workspace-repo> ~/projects/<name>`,
@@ -305,9 +345,10 @@ Session history (`<config>/projects/*/*.jsonl`) stays; other skills use it.
 
 Run each check and tell the user the result as a short list in plain words:
 - tools: versions from tools.md checks;
-- GitHub: signed in as `<login>`, sees orgs `<…>`;
+- GitHub: signed in as `<login>`, sees orgs `<…>`, or "not used";
 - Google Cloud: signed in, default project `<id>`, expiry check installed, BigQuery cap
-  `<GB>` per query (if they use BigQuery);
+  `<GB>` per query (if they use BigQuery), or "not used". Report the cap as working only if the check
+  in Step 3.2b has passed. Otherwise say "set, but not verified yet", why, and what it's waiting for;
 - per project: folder, repos cloned, credentials received or waiting, `/project-setup`
   done (`.claude/project-setup.md` exists) or still to do;
 - safety rules for their role are in the global CLAUDE.md, and the safety skills are installed

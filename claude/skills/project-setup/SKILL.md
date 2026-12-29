@@ -87,7 +87,7 @@ each child repo) and the in-folder `memory/MEMORY.md` it points to; plus any mem
 **0d. Companion skills (optional).** If other setup skills are installed (e.g. telemetry,
 audit) and the project isn't wired up for them, mention it in one line and offer them at the end.
 
-**0e. Questions** (one call). PM or builder: don't ask 1, 2 or 5. Use Claude only (unless `GEMINI.md`
+**0e. Questions** (one call). PM or builder: don't ask 1 or 2, and ask 5 only in its quoted wording. Use Claude only (unless `GEMINI.md`
 exists), TDD off, and the team target: read team-target.md now, and builder-target.md for a builder. Log those
 answers. Use the quoted wording for the rest.
 1. Will Claude Code and Gemini CLI both work on this codebase? (multi-LLM → AGENTS.md mode)
@@ -101,6 +101,11 @@ answers. Use the quoted wording for the rest.
    builder (builds with Claude, not a developer) / a shared workspace repo for teammates. Any but the
    first → **team target**: read [references/team-target.md](references/team-target.md) now; its rules replace
    the defaults it names. Builder → also [references/builder-target.md](references/builder-target.md).
+   PM or builder, workspaces only: "Is this setup just for you, or will teammates use a copy of it too?
+   If it's shared, I'll prepare it so they can download it from GitHub." Just me, or not sure → own workspace;
+   teammates → shared workspace repo (team-target.md §7). Both keep the team target. If they say
+   they're a developer or lead setting this up for their own development work, ask 1, 2 and 5 as
+   written for everyone else and follow those answers instead.
 6. Shared Google Drive folder (URL or skip)? Ask in plain text, not as options. Record it in the
    workspace map and run log as "ask before reading" (often large, messy); don't open it now.
    "Is there a shared Google Drive folder for this project? Paste the link or skip; I'll ask before opening it."
