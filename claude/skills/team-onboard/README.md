@@ -45,6 +45,9 @@ explains each step in plain words and asks before every install, sign-in, move o
    CLAUDE.md files, claude.ai Project instructions), sorts each item into one place in the new
    workspace, and archives the rest. Nothing is deleted on the first pass.
 8. **Hand-over**: the user runs `/project-setup` in each project folder (team target).
+9. **One task, one session**: shows how to start a new session in the right folder and lets the
+   user try it. Then, if the `learn` skill is installed next to this one, it starts the lesson on
+   managing context. The user can say "later".
 
 Progress is logged in `~/.claude/team-onboard/log.md`, so the skill can be re-run to continue,
 or with `add-project <name>` later. Re-running it after onboarding is finished (for example

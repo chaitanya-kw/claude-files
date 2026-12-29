@@ -105,7 +105,8 @@ stays as it is: don't ask about it again or offer to switch it.
    step does and why, and run just that step if they agree.
 6. Run the Step 7 checks again and add `- <YYYY-MM-DD> updated to the current skill: <what
    changed, or "nothing to change">` under the log's last line.
-If nothing differs, say so and stop.
+If nothing differs, say so. Then, if Step 7b wouldn't be skipped, offer its lesson: here, ask first and
+start it only after a yes.
 
 ## Step 1: Tools
 
@@ -315,10 +316,41 @@ Run each check and tell the user the result as a short list in plain words:
 - general-tasks folder: created, `pii-export` version, tools listed in `TOOLS.md`;
 - cleanup: what was archived, and the date after which the archive can be deleted.
 
-Tell them to open new sessions in `~/projects/general-tasks` by default and switch to a project
-folder when the task is about that project. Then give three first things to try in a project, e.g. "What's open on the board this week?",
+Give three first things to try in a project, e.g. "What's open on the board this week?",
 "Summarise what changed in <repo> since Monday", "Explain how <feature> works, for a client".
+
+**One task, one session.** Teach this as its own step, not as a line in the list above. New users
+otherwise keep one long conversation going in whatever folder they started in.
+1. Say: "Start a new session for each task or question. Long conversations about many things get
+   slower and mix things up. Your old sessions stay in the list on the left, so nothing is lost."
+2. Show how, in the Desktop app's Code tab: click **New session** (Ctrl+N on Windows, Cmd+N on a
+   Mac). Before sending the first message, choose the folder in the row under the message box: the
+   project's folder in `~/projects/`, or `~/projects/general-tasks` if it isn't about a project.
+   If a button isn't where you say, ask what they see. In a terminal: open a new one in that
+   folder and type `claude`.
+3. Let them try: open a new session in `~/projects/general-tasks`, ask "What is this folder for?",
+   then come back by clicking this session in the list. Wait until they're back. If they'd rather
+   not, carry on.
+
 Update the log with the date and any open items (waiting on access, projects not yet set up).
+
+### Step 7b: First lesson
+
+Onboarding ends with the lesson on managing context, for every role. It starts by default; the user
+can put it off. Skip this step when:
+- `${CLAUDE_SKILL_DIR}/../learn/SKILL.md` doesn't exist (the lessons aren't installed);
+- `~/.claude/learn/progress.md` lists `managing-context` as done (ignore a number in front);
+- onboarding is paused, or this run was only for `add-project` or `review-deny`.
+
+1. Add `- Lesson on managing context: type /learn context` to the log's open items, so it isn't lost
+   if they stop or close the app.
+2. Tell them: "Setup is done. We'll finish with a lesson of about 40 minutes on when to start a new
+   session and how to carry on where you left off. Say 'later' at any point to stop." Don't ask
+   whether to start: go straight on in the same message.
+3. Read `${CLAUDE_SKILL_DIR}/../learn/SKILL.md` in full and follow it from Step 2, with
+   `managing-context` as the topic. Path variables aren't filled in when you read it this way:
+   `CLAUDE_PLUGIN_ROOT` there is the folder two levels above `${CLAUDE_SKILL_DIR}`.
+4. If they say "later", stop there. The open item stays; tell them `/learn context` starts it.
 
 ## Step 8: PILOT ONLY, `review-deny`
 
