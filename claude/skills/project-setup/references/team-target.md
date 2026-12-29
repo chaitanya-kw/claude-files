@@ -1,6 +1,6 @@
 # Team target: setups for semi-technical users, Windows and macOS
 
-Read this when 0e question 5 picks the team target. These rules **replace** the defaults
+Read this when 0e question 5, or the role in the onboarding log, picks the team target. These rules **replace** the defaults
 named below and add to everything else in SKILL.md. The user is usually a PM who was onboarded
 with `team-onboard`: tools are installed, `gh` and `gcloud` are signed in, the global
 CLAUDE.md already covers persona, PII and credential rules, and user settings carry the

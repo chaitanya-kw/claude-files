@@ -29,6 +29,9 @@ and git. So:
 - Approvals are buttons for them. Never suggest "always allow" for anything that installs,
   deletes, pushes or signs in.
 - Use their words: "your GitHub login", "the project folder", not "PAT", "repo root", "ADC".
+- **Every question** says what it's about, why you're asking and what happens if they skip it, in
+  two short sentences at most. Ask only what they would know, at most 4 questions at a time. Offer
+  "Not sure" or "I don't need this" wherever that's a safe answer, and say what you'll do then.
 - When something fails, say what it means for them and what happens next, not the stack trace.
 - Stop at a natural break every few steps and tell them where things stand.
 
@@ -64,11 +67,16 @@ and git. So:
    - **Role:** do they build sites or apps themselves with Claude (**builder**), or manage
      projects and read what's there (**PM**)? If they're not sure: PM. It decides the rules in
      Step 4a and the skills in Step 4e.
-   - Which projects (clients or products) do they work on? For each: the GitHub org, which
-     repos matter, and whether a shared workspace repo already exists for it (the project
-     lead will have told them; if unsure, say "not sure").
+   - Which projects (clients or products) do they work on? For each, ask for a
+     link to it on GitHub (where the project's code is kept) if they have one; "not sure" is fine.
+     Work out the org and repo from the link. Don't ask about a shared workspace repo: look for one
+     in Step 5a.
    - Which of these they'll use: GitHub issues and boards, Google Cloud / BigQuery,
-     databases, other CLIs a project lead mentioned.
+     databases, other tools a project lead mentioned. Say once, above the options: "Pick only what
+     someone has given you access to. Never heard of it? You don't need it, and you can add it later."
+     Describe each option in a few words: GitHub is where code and tasks are kept; Google Cloud is
+     where some teams keep data (not Gmail, Drive or Google Analytics); a database holds a site's
+     orders or customers. Not sure is a no, except for GitHub: Step 2 sorts that out.
    - Where they've used Claude so far: the Desktop app's Code tab (which folders?), claude.ai
      Projects (which?), Cowork, anything else.
 5. Create `<config>/team-onboard/log.md` from the template and record the answers (role,
@@ -107,8 +115,10 @@ Google Cloud SDK (gcloud/bq).
 
 - Windows: Git comes first. Without Git Bash, Claude runs in PowerShell and later steps fail
   (see tools.md).
-- Show the list of what's missing, get one yes for the batch, then install one at a time and
-  report each result.
+- Show the list of what's missing with a few words on what each is for: Git keeps a history of
+  changes, `gh` connects to GitHub, Node runs the kit's own tools, Python runs report scripts, Google
+  Cloud's tool reads BigQuery data. Get one yes for the batch, then install one at a time and report
+  each result.
 - **Windows: newly installed tools aren't visible to this session.** After the installs, tell
   the user to quit the Desktop app fully (also from the system tray) and reopen it, start a
   new Code session in the same folder and type `/team-onboard` to continue. Log the step first.
@@ -117,6 +127,10 @@ Google Cloud SDK (gcloud/bq).
 ## Step 2: GitHub
 
 1. `gh auth status`. If already signed in with the `project` and `read:org` scopes, skip to 4.
+   Otherwise explain before signing in: "This connects Claude on this computer to your GitHub account,
+   so it can open the projects and boards you can. It asks you before it sends any code." No GitHub
+   account, or not sure: tell them to ask the project lead for access, log step 2 as waiting, and go
+   on with the steps that don't need GitHub.
 2. Sign in (browser, no tokens): run
    `gh auth login --hostname github.com --git-protocol https --web --scopes "project,read:org"`
    **in the background**, then read its output for the one-time code. Tell the user: "A
@@ -137,6 +151,15 @@ Google Cloud SDK (gcloud/bq).
 
 ## Step 3: Google Cloud (only if they use it)
 
+Many people, builders included, never need this. Skip the step if the interview says they don't
+use it. Otherwise ask one short question before signing in: "Sign in to Google Cloud now? Only needed
+if someone gave you access to it." Options: **Sign in** / **I don't need this**.
+
+If they don't need it, at this question or at any point below: stop this step, take Google Cloud and
+BigQuery out of the `Uses:` line in the log (the health check reads it), tick step 3 as "n/a", and go
+to Step 4. Tell them that if this changes, they can run `/team-onboard` again and say "I need Google
+Cloud now"; then add it back to `Uses:` and do this step.
+
 Their Google login for gcloud expires daily (company policy). This step makes that a
 one-click fix instead of a failed task.
 
@@ -144,8 +167,15 @@ one-click fix instead of a failed task.
    They pick their work account and click Allow. `--update-adc` also refreshes the login
    that scripts and BigQuery libraries use, so one sign-in covers both. If it fails inside
    Claude, ask them to run the same command in a terminal (Git Bash on Windows) once.
-2. Ask which Google Cloud project they mostly use and set it: `gcloud config set project <id>`.
-   Check with `bq ls --max_results=3` if they use BigQuery.
+2. Set the default project. Don't just ask for "the project ID": run `gcloud projects list` and
+   let them pick by name. Explain that this only tells Google's tools which project to use when a
+   command doesn't name one; it isn't a password and gives no access. Then
+   `gcloud config set project <id>`, and check with `bq ls --max_results=3` if they use BigQuery.
+   - The list is empty, or they don't recognise anything in it: ask again whether they need
+     Google Cloud. "I don't need this" is a fine answer.
+   - They need it but don't know which project: leave it unset, add "ask the project lead which
+     Google Cloud project to use" to the log's open items, and carry on. Leave the BigQuery checks
+     that need a project (here and in 2b) until it's set.
 2b. **BigQuery spending cap (only if they use BigQuery).** BigQuery charges by how much data a
    query reads, so one broad query on a big table can cost real money. Explain that in one
    sentence, then cap each `bq query` at 10 GB read (`10737418240` bytes; the team lead may
@@ -192,16 +222,12 @@ b. **User settings** (`<config>/settings.json`): merge the baseline permissions 
    Test it: `echo '{"tool_input":{"file_path":"~/guard-test.md"}}' | node "<config>/hooks/home-folder-guard.mjs"`
    prints a `deny`, and the same with `~/.guard-test` prints nothing.
 c. **General-tasks folder**: see Step 4c below.
-d. **PILOT ONLY, opt-in: deny-rule suggestions.** This is for the Claude org admin running
-   the pilot, not for everyone. Ask once (AskUserQuestion): "Are you the Claude org admin
-   running the pilot? If yes, I'll note where a safety rule would have helped while you
-   work, for you to review later with `/team-onboard review-deny`." Options: "Yes, I'm the
-   pilot admin" / "No".
-   - **No** (the default if they're unsure): skip it, don't mention it again, and log
-     `pilot deny block: no`.
-   - **Yes:** read pilot-deny-rules.md and add its block to the global CLAUDE.md, between its
-     own markers, with `<config>` replaced by the resolved path so normal sessions can find
-     the file. Log `pilot deny block: yes`.
+d. **PILOT ONLY, opt-in: deny-rule suggestions.** For the Claude org admin running the pilot. Never
+   ask about it or mention it during onboarding: log `pilot deny block: no` (leave an earlier `yes`)
+   and go on. The admin turns it on with `/team-onboard review-deny` (Step 8). Then: read
+   pilot-deny-rules.md and add its block to the global CLAUDE.md, between its own markers, with
+   `<config>` replaced by the resolved path so normal sessions can find the file. Log
+   `pilot deny block: yes`.
    Remove this step, Step 8 and that reference file before the skill is shared org-wide.
 e. **Safety skills**: see Step 4e below.
 
@@ -244,6 +270,8 @@ For each project, in the order the user prefers. Log each one as it's done.
 a. **Folder.** Projects live in `~/projects/<project-name>` (lowercase, hyphens). Never under
    OneDrive, Desktop or Documents if those are redirected: syncing breaks git and can copy
    customer data to personal cloud storage.
+   - Look for a shared workspace repo (one with a CLAUDE.md that lists the project's other repos) in
+     the project's org. If you're not sure, ask which one the project lead mentioned, if any.
    - Shared workspace repo exists: `gh repo clone <org>/<workspace-repo> ~/projects/<name>`,
      then clone the child repos its CLAUDE.md lists, into the folders it names.
    - Otherwise: create the folder and `gh repo clone <org>/<repo>` each chosen repo inside it.
@@ -251,13 +279,16 @@ a. **Folder.** Projects live in `~/projects/<project-name>` (lowercase, hyphens)
      filtered by the project name, most recently pushed first.
 b. **Credentials.** For each system the project lead said needs a key (database, API): tell
    the user the folder to save the file they receive (`~/.config/<tool>/`, e.g.
-   `~/.config/dbhub/<project>.env`). Create the folder, then check the file exists with
-   `test -e`. Missing → note it in the log as "waiting on <lead> for <tool> access"; don't block.
+   `~/.config/dbhub/<project>.env`). Create the folder and open it for them, since
+   it's hard to find: `explorer.exe "$(cygpath -w <folder>)"` on Windows (it reports an error even
+   when it works), `open <folder>` on macOS. Tell them the exact file name and that this file lets
+   Claude reach the system, so it goes only in this folder, never in the chat. Then check it exists
+   with `test -e`; if not, also try the name with `.txt` added, which Windows can hide.
+   Missing → note it in the log as "waiting on <lead> for <tool> access"; don't block.
 c. **Bring in earlier context** for this project: follow intake.md, "Per-project intake".
 d. **Hand over to project-setup.** Tell the user: "Open a new Code session in
    `~/projects/<name>` and type `/project-setup`." It writes the project's CLAUDE.md, skills,
-   database access and safety rules; when it asks who uses the workspace, a PM answers "a semi-technical
-   teammate" and a builder answers "a builder".
+   database access and safety rules, and takes their role from the log.
    With a shared workspace repo, the setup already exists: they only need `/project-setup`
    if it reports problems. On a project they didn't build, project-setup writes an
    `ACCESS-REQUEST.md` listing what to ask the dev lead (credentials, branch and deploy
@@ -292,9 +323,10 @@ Update the log with the date and any open items (waiting on access, projects not
 ## Step 8: PILOT ONLY, `review-deny`
 
 If the global CLAUDE.md has no `team-onboard:pilot-deny` block (the log says
-`pilot deny block: no`), say in one sentence that rule suggestions are only collected for the
-pilot admin, so there's nothing to review, and stop. If they say they are the pilot admin, run
-Step 4d now.
+`pilot deny block: no`), ask: "Are you the Claude admin running the pilot? If so, I'll note where a
+safety rule would have helped while you work, for you to review here later." Yes: add the block as
+in Step 4d, then stop; there's nothing to review yet. No or not sure: say this is only for the pilot
+admin, and stop.
 
 Read `<config>/team-onboard/deny-suggestions.md`. If it doesn't exist yet, say no suggestions
 have been collected so far, and stop. Merge duplicates, drop ones already covered

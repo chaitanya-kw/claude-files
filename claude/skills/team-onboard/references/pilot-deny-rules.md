@@ -6,8 +6,8 @@ pilot user's global CLAUDE.md.
 
 Purpose: the pilot user is an admin of the Claude org. While they work normally, their Claude
 notes where a permission rule would have helped, so the admin can build the org's managed
-settings from real use rather than guesses. It's opt-in: Step 4d asks whether the user is
-the pilot admin, and everyone else never gets this block.
+settings from real use rather than guesses. It's opt-in: the admin turns it on with
+`/team-onboard review-deny`, and everyone else never gets this block.
 
 ## Block for the global CLAUDE.md
 

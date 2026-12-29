@@ -39,6 +39,10 @@ apply any `accepted` entries not yet in this file: lessons from earlier runs.
 - Grep before Read. Count reads against the Phase 1 cap.
 - Ask the user only what the code can't answer, and batch questions into one AskUserQuestion
   call (max 4) per phase.
+- **PM or builder:** if `<config>/team-onboard/log.md` has a `Role:` line, the user isn't a developer.
+  Use the "PM or builder" wording below where there is one, and never use terms such as TDD, SRS or
+  MCP with them. Every question says what it's about, why you're asking and what happens if they
+  skip it, in two short sentences at most, with "Not sure" as an option and a safe default behind it.
 - `<config>` below means `${CLAUDE_CONFIG_DIR:-~/.claude}`; resolve it once with
   `echo "${CLAUDE_CONFIG_DIR:-$HOME/.claude}"`. Never assume `~/.claude`.
 - Read `<config>/CLAUDE.md` first. Don't repeat its rules in project files, and apply its
@@ -60,6 +64,8 @@ apply any `accepted` entries not yet in this file: lessons from earlier runs.
   handover or planning docs. Skip Phases 1–3 and 6. Take the planned layout, stack and
   constraints from the brief. Use the repo template with its Status section for open
   decisions and blockers. Add a 0e question: run `git init` and write a `.gitignore` now?
+  PM or builder: "Shall I keep a history of changes in this folder, so we can undo mistakes? It stays
+  on this computer."
 
 **0b. Existing setup inventory** (existence only): `CLAUDE.md`, `AGENTS.md`, `GEMINI.md`,
 `.claude/settings.json`, `.claude/settings.local.json`, `.claude/skills/*/SKILL.md`, `.mcp.json`,
@@ -75,24 +81,29 @@ each child repo) and the in-folder `memory/MEMORY.md` it points to; plus any mem
 - Else, if CLAUDE.md or AGENTS.md exists (hand-made or generated, e.g. by `/init`), ask: full
   rewrite, diff review before overwriting, or update named sections only. Existing
   hand-written rules are evidence: keep anything still true, and never drop an "Out of
-  scope" or safety rule without saying so.
+  scope" or safety rule without saying so. PM or builder: don't ask; use diff review and say "This
+  project already has instructions for Claude. I'll show you the changes before I save anything."
 
 **0d. Companion skills (optional).** If other setup skills are installed (e.g. telemetry,
 audit) and the project isn't wired up for them, mention it in one line and offer them at the end.
 
-**0e. Questions** (one call):
+**0e. Questions** (one call). PM or builder: don't ask 1, 2 or 5. Use Claude only (unless `GEMINI.md`
+exists), TDD off, and the team target: read team-target.md now, and builder-target.md for a builder. Log those
+answers. Use the quoted wording for the rest.
 1. Will Claude Code and Gemini CLI both work on this codebase? (multi-LLM → AGENTS.md mode)
 2. Single-LLM only: TDD as the default? (on / off / ask per task). Multi-LLM is always on.
 3. Do you have a brief, SRS, PRD or handover doc to factor in? (path or skip)
+   "Do you have a document that says what this project should do? It helps me get the facts right; you can skip this."
 4. Repo mode only: shared with a team? Solo → `memory/` committed; team → excluded via
    `.git/info/exclude`. (Workspaces: committed unless the root is a shared repo.)
+   "Do other people work on this code too? If so, I'll keep my own notes out of it." Not sure → team.
 5. Who works in this setup? Just me (default) / a semi-technical teammate, often on Windows / a
    builder (builds with Claude, not a developer) / a shared workspace repo for teammates. Any but the
    first → **team target**: read [references/team-target.md](references/team-target.md) now; its rules replace
-   the defaults it names. Builder → also [references/builder-target.md](references/builder-target.md). If
-   `<config>/team-onboard/log.md` says `Role: builder`, put that option first as recommended.
+   the defaults it names. Builder → also [references/builder-target.md](references/builder-target.md).
 6. Shared Google Drive folder (URL or skip)? Ask in plain text, not as options. Record it in the
    workspace map and run log as "ask before reading" (often large, messy); don't open it now.
+   "Is there a shared Google Drive folder for this project? Paste the link or skip; I'll ask before opening it."
 Ask only the questions that apply; over 4, use a second call.
 
 ## Maintenance mode (re-runs)
@@ -210,6 +221,9 @@ This is the part sessions most often get wrong, so be exact.
    - Related repos or services not visible in the code.
    - Anything that must never be touched or pushed without explicit instruction.
    - Recurring tasks they do with Claude here (reports, checks, triage, data pulls).
+   PM or builder, each with "Not sure" or skip: "Has anything about this project caught people out
+   before, such as currencies or dates?", "Does it depend on another site or system?", "Is there
+   anything I should never change?", "What do you do regularly that I could help with?"
 
 ## Phase 5: Candidates for skills, indexes and folders
 
@@ -261,6 +275,9 @@ Show the user one list: each file to create or change, one line on what goes in 
 open points (inconsistencies, memory facts to promote, unanswered questions). Then one
 AskUserQuestion (multiSelect) for the optional pieces from Phase 5. Write nothing before this
 approval. In diff-review mode, show the full proposed CLAUDE.md/AGENTS.md here.
+PM or builder: group the list by what it does for them ("remembers how this project works", "stops
+me opening password files"), with file names in brackets. Mark each optional piece as recommended or
+"you can skip this", with the reason in a few words. In diff review, sum up the changes first.
 
 ## Phase 9: Write
 

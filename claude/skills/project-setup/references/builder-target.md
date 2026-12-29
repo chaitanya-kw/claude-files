@@ -1,6 +1,6 @@
 # Builder target: setups for people who build with Claude but aren't developers
 
-Read this after team-target.md when 0e question 5 picks a builder. Everything in team-target.md
+Read this after team-target.md when 0e question 5, or the role in the onboarding log, picks a builder. Everything in team-target.md
 applies (platform, credentials, launchers, personal data), except where this file replaces it.
 A builder changes code and opens pull requests; a developer reviews and merges them.
 
