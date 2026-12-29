@@ -20,9 +20,18 @@ d=$PWD; while :; do for f in "$d/tickets.config.json" "$d/.github/tickets.config
 find . -maxdepth 3 -name tickets.config.json -not -path '*/node_modules/*'
 ```
 
-Use the first match. If only the second command finds any and there are several, use the one the request is about, or ask.
+If the loop is blocked, check the same places with plain paths. Use the first match. If only the second command finds any and there are several, use the one the request is about, or ask.
 
-- **No config:** say the project isn't set up for this format and offer to set it up with `references/config.md`. If the user declines, stop following this skill and leave the project's own ticket format alone.
+If nothing is found and this is a git repo, a teammate may already have added one that isn't in this checkout:
+
+```bash
+git fetch -q origin
+for b in $(git symbolic-ref -q --short refs/remotes/origin/HEAD) origin/chore/tickets-config; do git show "$b:.github/tickets.config.json" 2>/dev/null && echo "found on $b" && break; done
+```
+
+If found there, use it, and tell the user which branch it is on and whether its PR is still open.
+
+- **No config anywhere:** this is the first use on this project. Say so, and walk the user through `references/config.md`: build the config, get a yes, commit it and open a PR. Then carry on with the ticket they asked for, without waiting for the PR to be merged. If the user declines the setup, stop following this skill and leave the project's own ticket format alone.
 - **A parent folder can't be read:** that isn't the same as no config. Ask the user to allow access to the folder above the repo, or to paste the file's path. Don't draft from guessed settings.
 - **The request is about a project the config doesn't cover:** treat it as no config.
 
