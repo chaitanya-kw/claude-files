@@ -64,3 +64,21 @@ proposed again. Format: references/templates.md section 11.
 - Observation: 0e question 6 has one real option (skip) plus a free-text URL, and AskUserQuestion rejects single-option questions, so the call failed and the question had to be dropped.
 - Proposed edit: SKILL.md 0e question 6: "Ask in plain text alongside the AskUserQuestion call (or in the Phase 4 summary), not as an option list."
 - Status: accepted
+
+### 2026-12-29: Long PDF specs are silently cut at 80 pages by the Drive text extract
+- Shape: workspace (two child repos), React + Symfony, setup
+- Observation: the Drive connector's text for a 319-page spec stopped at page 80 without saying so. Drafting from it would have missed 13 of 18 chapters.
+- Proposed edit: SKILL.md Phase 4 step 2: "For a PDF from Drive, compare the extract with its table of contents or `pdfinfo` page count; if short, download the file and use `pdftotext -layout`, split by chapter into `docs/` with an INDEX."
+- Status: accepted
+
+### 2026-12-29: No step checks that documented commands run on this machine
+- Shape: workspace, repos written by a developer on another OS, setup
+- Observation: the READMEs had another machine's paths and needed services the user doesn't have. Running the checks on a `git archive` copy showed what works here, but the ground rules forbid installing or running tests.
+- Proposed edit: SKILL.md ground rules: allow installs and checks on a temporary `git archive` copy, never in the clone. Phase 3: "List which commands can't run here and what they need."
+- Status: accepted
+
+### 2026-12-29: `gh repo clone` can fail where the user's SSH host alias works
+- Shape: workspace, setup
+- Observation: the clone failed on the default SSH key; other projects' remotes showed the right host alias.
+- Proposed edit: SKILL.md Phase 1: "Before cloning, check the remotes of sibling projects for an SSH host alias and use it."
+- Status: accepted

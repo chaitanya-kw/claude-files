@@ -24,6 +24,8 @@ and which skill to load for each external system.
   child context files from the branch that holds current code, and reads deploy rules from
   GitHub Actions, GitLab, Azure DevOps, Bitbucket, Jenkins or CircleCI pipelines, including
   DB migration steps and missing job timeouts.
+- **Commands and specs:** can test documented commands on a temporary copy, notes which ones
+  can't run on your machine, and catches long PDFs that Drive's text extract cuts at 80 pages.
 - **Later runs (maintenance mode):** detected via `.claude/project-setup.md`. Re-checks every
   fact, finds drift, counts skill use from session transcripts, and proposes trims, merges,
   archive moves and fixes.

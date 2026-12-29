@@ -33,6 +33,8 @@ apply any `accepted` entries not yet in this file: lessons from earlier runs.
 - Read-only until Phase 9. Bash is for probes only: `ls`, `find`, `git log/branch/remote/rev-list/show`,
   `git fetch --prune` (updates remote-tracking refs only), `grep`, `wc`. Never pull, merge,
   check out, run the project, install dependencies, run tests, commit or push.
+- To prove that documented commands work here, install and run checks only on a temporary copy
+  (`git archive origin/<b> | tar -x -C <tmp>`), never in the clone.
 - Never print, cat or read secret material: `.env*` values, key files, `.secrets/`, `*.pem`,
   files named `*.pii.*`. Check existence with `ls`/`test -e`, and variable *names* with
   `grep -o '^[A-Z_]*='`.
@@ -171,6 +173,9 @@ Size, per repo, sets the read cap for Phases 2 and 4:
 - Medium (5–15 dirs or 2–4 manifests): 15 reads.
 - Large (>15 dirs, monorepo markers or >4 manifests): 25 reads.
 
+Before cloning a repo the user names, check sibling projects' remotes for an SSH host alias
+(`git remote get-url origin`) and use it; `gh repo clone` ignores aliases.
+
 Workspace mode: list child repos and non-repo folders. Classify each folder as repo, tool
 (own code, not a deploy target, e.g. a CLI), investigation/work folder, export/output,
 docs/design, or archive. For a workspace with 3+ child repos that lack a CLAUDE.md, offer to
@@ -199,6 +204,8 @@ This is the part sessions most often get wrong, so be exact.
 - Flag jobs without a timeout (Phase 6): `timeout-minutes` (GitHub), `timeoutInMinutes` (Azure), `timeout:` (GitLab).
 - Boundaries: vendored or third-party code, generated code, build output: read-only rules.
 - Hosting and environments, from CI, config and README.
+- Which documented commands can't run on this machine, and what they need (another OS's paths, a
+  database, a service, a repo the user lacks). Put this in Status or Dev commands.
 
 ## Phase 4: Domain and integrations
 
@@ -206,7 +213,9 @@ This is the part sessions most often get wrong, so be exact.
    business constants or enums. Read up to 3 route files, 3 model files, 2 service files and
    1 auth file. Large monorepo with 3+ packages: one subagent per package.
 2. Docs scan: up to 5 files whose names suggest SRS, PRD, ADR, architecture, overview,
-   glossary, or the user's brief from 0e. Before copying an open item from a log or plan into
+   glossary, or the user's brief from 0e. Drive's text extract of a PDF stops at page 80 without
+   saying so: compare it with the contents page, and if it's short, download the PDF, run
+   `pdftotext -layout`, and offer to split it by chapter into `docs/` with an INDEX. Before copying an open item from a log or plan into
    Status or PRIORITIES, read the log's later entries and check the item on the system (`ls`).
 3. External systems: env var names, API/SOAP clients, SDKs, CLIs in `scripts/`, MCP servers,
    DB connection config, trackers (`gh project`), analytics/tracking. For each record: name,
